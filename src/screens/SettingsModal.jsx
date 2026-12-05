@@ -19,6 +19,13 @@ export default function SettingsModal({ onClose }) {
         <input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="sk-ant-…" autoComplete="off" />
       </Field>
       <p className="hint-box">Prototype only: a real launch would call Claude from a server, so users never handle keys.</p>
+      <div className="settings-row">
+        <div className="grow">
+          <strong>Demo data</strong>
+          <small className="muted">Start again from Ayesha's example. Your changes in this browser are cleared.</small>
+        </div>
+        <button className="btn btn-ghost sm" onClick={() => { if (confirm('Reset the demo to Ayesha\'s starting point?')) { dispatch({ type: 'reset' }); onClose(); } }}>Reset demo</button>
+      </div>
     </Modal>
   );
 }

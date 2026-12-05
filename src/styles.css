@@ -484,3 +484,82 @@ h1 { font-weight: 600; }
   .topbar-inner, .step-foot-inner { padding-left: 16px; padding-right: 16px; }
   .step { padding: 24px 16px 120px; }
 }
+
+/* ---------- welcome v3: centred copy, sliding steps, Let's roll ---------- */
+.welcome { padding: 72px 32px 28px; }
+.welcome-hero { display: block; text-align: center; max-width: 900px; margin: 0 auto; }
+.welcome-hero .welcome-lead { margin: 22px auto 0; max-width: 700px; }
+
+.marquee { overflow: hidden; padding: 18px 0 8px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee-track { list-style: none; margin: 0; padding: 0; display: flex; gap: 22px; width: max-content; animation: marquee 42s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(calc(-50% - 11px)); } }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } .marquee-track [aria-hidden] { display: none; } }
+.stage-card { width: 360px; flex: none; display: flex; gap: 20px; align-items: center; padding: 24px 26px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); color: var(--text); }
+.stage-card strong { display: block; font-family: 'Fredoka', 'Segoe UI', sans-serif; font-weight: 600; font-size: 19px; margin-bottom: 4px; }
+.stage-card small { color: var(--muted); font-size: 14px; }
+.stage-shape { color: var(--text); }
+.summary-list .stage-shape { margin: 0 2px; }
+
+.welcome-start { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 36px 24px 72px; }
+.welcome-foot { text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.welcome-foot strong { font-size: 14px; color: var(--text); font-weight: 600; }
+.welcome-foot span { font-size: 12.5px; color: var(--muted); }
+
+/* "Let's roll" button: based on the Uiverse.io button by alexmaracinaru, in Sidekick's Zesty */
+.cta-btn { cursor: pointer; font-weight: 700; transition: all 0.2s; padding: 10px 20px; border-radius: 100px; background: #D8E42B; color: #102B84; border: 1px solid transparent; display: flex; align-items: center; font-size: 15px; font-family: inherit; }
+.cta-btn:hover { background: #CBD71F; }
+.cta-btn > svg { width: 34px; margin-left: 10px; transition: transform 0.3s ease-in-out; }
+.cta-btn:hover svg { transform: translateX(5px); }
+.cta-btn:active { transform: scale(0.95); }
+.cta-btn:focus-visible { outline: 3px solid #102B84; outline-offset: 3px; }
+
+/* ---------- theme toggle ---------- */
+.menu { align-items: center; gap: 8px; }
+.theme-toggle { position: relative; width: 56px; height: 30px; border-radius: 99px; border: 0; background: rgba(255,255,255,.16); cursor: pointer; padding: 0; flex: none; }
+.theme-toggle svg { position: absolute; top: 8px; color: rgba(255,255,255,.75); }
+.theme-toggle .tt-sun { left: 9px; }
+.theme-toggle .tt-moon { right: 9px; }
+.tt-knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--zesty); transition: transform .2s ease; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.theme-toggle.dark .tt-knob { transform: translateX(26px); }
+.theme-toggle:focus-visible { outline: 2px solid var(--zesty); outline-offset: 2px; }
+.settings-row { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+/* ---------- dark theme ---------- */
+[data-theme="dark"] {
+  --bg: #0A1640; --card: #12215C; --subtle: #1A2B6B; --line: rgba(255,255,255,.12);
+  --text: #F3F5FF; --muted: #A8B3DE; --sage: #D8E42B; --sage-2: #D8E42B; --sage-soft: #1F3480;
+  --zesty-soft: rgba(216,228,43,.16); --accent-text: #FF9677; --warn: #FFA284; --warn-soft: rgba(230,62,24,.16);
+  --alert: #FF8A6B; --alert-soft: rgba(230,62,24,.18); --ai: #F9B0D8; --ai-soft: rgba(249,176,216,.14);
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+[data-theme="dark"] .welcome h1, [data-theme="dark"] .welcome-sub { color: #fff; }
+[data-theme="dark"] .btn-primary { background: var(--zesty); color: #102B84; }
+[data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #E4EE4F; }
+[data-theme="dark"] .btn-soft { background: var(--sage-soft); color: #fff; }
+[data-theme="dark"] .btn-ghost, [data-theme="dark"] .tab, [data-theme="dark"] .person-tab, [data-theme="dark"] .sample,
+[data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea, [data-theme="dark"] .modal,
+[data-theme="dark"] .frame-bar, [data-theme="dark"] .situation, [data-theme="dark"] .notice, [data-theme="dark"] .empty,
+[data-theme="dark"] .email-preview, [data-theme="dark"] .level { background: var(--card); color: var(--text); border-color: var(--line); }
+[data-theme="dark"] .btn-ghost:hover:not(:disabled) { background: var(--subtle); }
+[data-theme="dark"] .tab.on { background: var(--zesty); color: #102B84; border-color: var(--zesty); }
+[data-theme="dark"] .person-tab.on { border-color: var(--zesty); box-shadow: inset 0 0 0 1px var(--zesty); }
+[data-theme="dark"] .seg.on { background: var(--sage-soft); color: #fff; }
+[data-theme="dark"] .seg-emergency.on { color: #FF9677; }
+[data-theme="dark"] .step-foot { background: rgba(10,22,64,.96); }
+[data-theme="dark"] .step-n { background: var(--sage-soft); color: #fff; }
+[data-theme="dark"] .chip-ok { color: var(--zesty); }
+[data-theme="dark"] .ring text { fill: #fff; }
+[data-theme="dark"] .ring-bg { stroke: var(--sage-soft); }
+[data-theme="dark"] .tip { background: rgba(230,62,24,.12); border-color: rgba(230,62,24,.3); }
+[data-theme="dark"] .alert { background: rgba(230,62,24,.14); border-color: rgba(230,62,24,.3); color: #FFC2AF; }
+[data-theme="dark"] .hint-box { background: var(--sage-soft); color: #DDE3FF; }
+[data-theme="dark"] .hint-box.warn { background: var(--warn-soft); color: var(--warn); }
+[data-theme="dark"] .frame, [data-theme="dark"] .contact-shell { background: var(--bg); }
+[data-theme="dark"] .shape-tile { background: #1F3480; }
+[data-theme="dark"] .modal-foot, [data-theme="dark"] .modal-head { border-color: var(--line); }
+[data-theme="dark"] .track { background: rgba(255,255,255,.2); }
+[data-theme="dark"] .cv-records a { color: var(--zesty); }
+[data-theme="dark"] .field.is-missing input { background: rgba(230,62,24,.1); border-color: rgba(230,62,24,.45); }
+[data-theme="dark"] .link-btn, [data-theme="dark"] .inline-link { color: var(--zesty); }

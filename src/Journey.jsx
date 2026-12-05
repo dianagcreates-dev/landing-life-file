@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Settings, RotateCcw, Pencil, Circle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Settings, Pencil, Circle } from 'lucide-react';
 import { Shape, ShapeTile } from './Shapes.jsx';
 import { useStore, essentials, completion, recordStatus, planSteps, timeAgo } from './store.jsx';
 import { CATEGORIES, SHAREABLE } from './data.js';
@@ -9,6 +9,7 @@ import { CircleStep } from './screens/TrustedCircle.jsx';
 import { AccessBuilder } from './screens/Permissions.jsx';
 import { PlanStep } from './screens/EmergencyPlan.jsx';
 import ContactView from './screens/ContactView.jsx';
+import { ThemeToggle } from './theme.jsx';
 import '@fontsource/fredoka/600.css';
 
 const BRAND = import.meta.env.BASE_URL + 'brand/';
@@ -17,7 +18,7 @@ const STAGES = [
   { label: 'About you', shape: 'flower', color: 'zesty', blurb: 'The basics: where you live, study and work.' },
   { label: 'Your essentials', shape: 'arch', color: 'tango', blurb: 'Bank, insurance, home, studies and work, one section at a time.' },
   { label: 'Your people', shape: 'cloud', color: 'bonbon', blurb: 'Invite the people you trust, near and far.' },
-  { label: 'Who sees what', shape: 'checker', color: 'white', blurb: 'Choose, person by person, what they can see and when.' },
+  { label: 'Who sees what', shape: 'checker', color: 'currentColor', blurb: 'Choose, person by person, what they can see and when.' },
   { label: 'Emergency plan', shape: 'burst', color: 'tango', blurb: 'Who to call first and where everything is.' },
   { label: 'Check it', shape: 'sparkle', color: 'zesty', blurb: 'See exactly what each person sees.' },
 ];
@@ -123,18 +124,18 @@ function TopBar({ stage, steps, goStep, openModal }) {
             </li>
           ))}
         </ol>
-        <Menu openModal={openModal} onReset={() => { if (confirm('Reset the demo to Ayesha\'s starting point?')) dispatch({ type: 'reset' }); }} />
+        <Menu openModal={openModal} />
       </div>
       <div className="progress"><span style={{ width: `${Math.min(100, ((stage + 1) / STAGES.length) * 100)}%` }} /></div>
     </header>
   );
 }
 
-function Menu({ openModal, onReset }) {
+function Menu({ openModal }) {
   return (
     <div className="menu">
       <button className="icon-btn" onClick={() => openModal('settings')} title="Settings" aria-label="Settings"><Settings size={18} /></button>
-      <button className="icon-btn" onClick={onReset} title="Reset demo" aria-label="Reset demo"><RotateCcw size={18} /></button>
+      <ThemeToggle />
     </div>
   );
 }
@@ -158,45 +159,49 @@ function PreviewStep() {
 }
 
 function Welcome({ onStart, openModal }) {
-  const { dispatch } = useStore();
+  // The row is drawn twice so the slide can loop without a gap.
+  const loop = [...STAGES.map((s, i) => ({ ...s, n: i + 1 })), ...STAGES.map((s, i) => ({ ...s, n: i + 1, copy: true }))];
   return (
     <div className="journey">
       <header className="topbar">
         <div className="topbar-inner">
           <span className="brand"><img className="logo-img" src={BRAND + 'sidekick-logo-dark.svg'} alt="Sidekick" /></span>
           <span className="grow" />
-          <Menu openModal={openModal} onReset={() => { if (confirm('Reset the demo to Ayesha\'s starting point?')) dispatch({ type: 'reset' }); }} />
+          <Menu openModal={openModal} />
         </div>
       </header>
 
       <main className="welcome">
         <section className="welcome-hero">
-          <div>
-            <h1>Far from home. Never out of the loop.</h1>
-            <p className="welcome-lead">Your life abroad comes with a lot of moving parts. Sidekick brings your documents, contacts and essential details together, so the people you trust can find their way around when they need to. Your information, your rules.</p>
-            <div className="welcome-cta">
-              <button className="btn btn-primary lg" onClick={onStart}>Get started <ArrowRight size={18} /></button>
-              <span className="muted">About 10 minutes. Saved as you go.</span>
-            </div>
-          </div>
-          <div className="shape-board" aria-hidden="true">
-            {[['flower', 'zesty'], ['burst', 'bonbon'], ['sparkle', 'white'], ['arch', 'tango'], ['daisy', 'bonbon'], ['rainbow', 'zesty'],
-              ['triangle', 'tango'], ['sun', 'zesty'], ['checker', 'bonbon'], ['dome', 'white'], ['rays', 'tango'], ['cross', 'zesty']].map(([n, c]) => (
-              <Shape key={n} name={n} color={c} size={58} />
-            ))}
-          </div>
+          <h1>Far from home. Never out of the loop.</h1>
+          <p className="welcome-lead">Your life abroad comes with a lot of moving parts. Sidekick brings your documents, contacts and essential details together, so the people you trust can find their way around when they need to. Your information, your rules.</p>
         </section>
+      </main>
 
-        <h2 className="welcome-sub">How it works</h2>
-        <ol className="welcome-steps">
-          {STAGES.map((s, i) => (
-            <li key={s.label}>
-              <ShapeTile name={s.shape} color={s.color} size={44} />
-              <div><strong>{i + 1}. {s.label}</strong><small className="muted">{s.blurb}</small></div>
+      <section className="marquee" aria-label="How it works">
+        <ol className="marquee-track">
+          {loop.map((s) => (
+            <li key={s.label + (s.copy ? '-copy' : '')} className="stage-card" aria-hidden={s.copy ? true : undefined}>
+              <Shape name={s.shape} color={s.color} size={64} className="stage-shape" />
+              <div><strong>{s.n}. {s.label}</strong><small>{s.blurb}</small></div>
             </li>
           ))}
         </ol>
-      </main>
+      </section>
+
+      <div className="welcome-start">
+        <button className="cta-btn" onClick={onStart}>
+          Let's roll
+          <svg width="34" height="34" viewBox="0 0 74 74" fill="none" aria-hidden="true">
+            <circle cx="37" cy="37" r="35.5" stroke="currentColor" strokeWidth="3" />
+            <path d="M25 35.5C24.1716 35.5 23.5 36.1716 23.5 37C23.5 37.8284 24.1716 38.5 25 38.5V35.5ZM49.0607 38.0607C49.6464 37.4749 49.6464 36.5251 49.0607 35.9393L39.5147 26.3934C38.9289 25.8076 37.9792 25.8076 37.3934 26.3934C36.8076 26.9792 36.8076 27.9289 37.3934 28.5147L45.8787 37L37.3934 45.4853C36.8076 46.0711 36.8076 47.0208 37.3934 47.6066C37.9792 48.1924 38.9289 48.1924 39.5147 47.6066L49.0607 38.0607ZM25 38.5L48 38.5V35.5L25 35.5V38.5Z" fill="currentColor" />
+          </svg>
+        </button>
+        <p className="welcome-foot">
+          <strong>A few minutes now. Peace of mind later.</strong>
+          <span>About 10 minutes · Saves automatically · Pick up anytime</span>
+        </p>
+      </div>
     </div>
   );
 }
@@ -254,7 +259,7 @@ function Done({ goStep, openModal }) {
               const S = STAGES[r.stage];
               return (
                 <li key={r.stage}>
-                  <ShapeTile name={S.shape} color={S.color} size={38} />
+                  <Shape name={S.shape} color={S.color} size={34} className="stage-shape" />
                   <div className="grow"><strong>{S.label}</strong><small className="muted">{r.text}</small></div>
                   <button className="btn btn-ghost sm" onClick={() => goStep(r.step)}><Pencil size={14} /> {r.stage === 5 ? 'Open' : 'Edit'}</button>
                 </li>
