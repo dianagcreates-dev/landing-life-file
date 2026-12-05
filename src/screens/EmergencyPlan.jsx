@@ -83,8 +83,8 @@ export function PlanStep({ goStep }) {
                 {state.contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </Field>
-            <button className="btn btn-ghost sm" onClick={() => { dispatch({ type: 'missedCheckIn' }); setMissed(true); }}>Simulate a missed check-in (demo)</button>
-            {missed && <p className="hint-box">{state.contacts.find((c) => c.id === plan.checkIn.notify)?.name || 'Your contact'} got a message: "{state.profile.preferredName} missed a check-in. Could you reach out?" Nothing from your Sidekick was shared.</p>}
+            <button className="btn btn-ghost sm" onClick={() => { dispatch({ type: 'missedCheckIn' }); setMissed(true); }}>Preview missed check-in</button>
+            {missed && <p className="hint-box">{state.contacts.find((c) => c.id === plan.checkIn.notify)?.name || 'Your contact'} got a message: "{state.profile.preferredName} missed a check-in. Could you reach out?"</p>}
           </div>
         )}
       </section>

@@ -5,6 +5,8 @@ Students organise the practical side of their life (bank, insurance, rental, uni
 
 > Hackathon prototype. Everything in it is fictional demo data: Diana Garcia, a Master's student in Berlin, plus her providers and contacts. Do not enter real passports, bank details or medical records.
 
+**Live prototype:** https://dianagcreates-dev.github.io/landing-life-file/ (rebuilt automatically on every push to `main`)
+
 ## Run it
 
 ```bash
