@@ -107,7 +107,6 @@ export function MailboxStep({ openModal }) {
         <section className="card review-card">
           <img className="letter-photo" src={photo.src} alt="Your letter" />
           <div className="review-body">
-            <p className="eyebrow">{result.mode === 'demo' ? 'Sample reading' : 'Read by Claude'} · check before saving</p>
             <h3>{result.subject || 'Letter'}</h3>
             <p className="muted small">From {result.sender || 'unknown sender'}{result.letterDate && ` · ${fmtDate(result.letterDate)}`}</p>
             <p className="summary">{result.summary}</p>

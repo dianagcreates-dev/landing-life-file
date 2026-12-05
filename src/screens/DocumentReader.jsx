@@ -3,7 +3,7 @@ import { Shape, ShapeTile } from '../Shapes.jsx';
 import { useStore, fmtDate } from '../store.jsx';
 import { readDocument } from '../ai.js';
 import { SAMPLE_DOCS, CATEGORIES, KINDS } from '../data.js';
-import { Modal, Field, Chip } from '../ui.jsx';
+import { Modal, Field } from '../ui.jsx';
 
 const STEPS = ['Reading the document', 'Finding the provider and reference', 'Looking for dates and amounts', 'Removing sensitive numbers'];
 
@@ -96,7 +96,6 @@ export default function DocumentReader({ onClose, go }) {
           <div className="reading-summary">
             <ShapeTile name="burst" color="bonbon" size={40} />
             <div>
-              <p className="eyebrow">What this is {result.mode === 'demo' && <Chip>Demo reading</Chip>}</p>
               <p className="summary">{result.summary}</p>
             </div>
           </div>

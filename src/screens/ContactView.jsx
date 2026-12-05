@@ -44,7 +44,6 @@ export default function ContactView({ contactId, onExit, onSwitch, embedded }) {
         <header className="cv-head">
           <Avatar name={state.profile.legalName} photo={state.profile.photo} size={56} />
           <div>
-            <p className="eyebrow">Shared on Sidekick</p>
             <h1>{state.profile.legalName}</h1>
             <p className="muted">Shared with you, {contact.name}, as {contact.relationship.toLowerCase()} · {LEVELS[contact.level].name}</p>
           </div>

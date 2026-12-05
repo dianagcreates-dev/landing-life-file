@@ -285,7 +285,6 @@ function Done({ goStep, openModal }) {
       <section className="done-hero">
         <Ring value={pct} size={132} />
         <div>
-          <p className="eyebrow">Summary</p>
           <h1>{pct === 100 ? `Your Sidekick is ready, ${state.profile.preferredName}.` : `Nearly there, ${state.profile.preferredName}.`}</h1>
           <p className="lead">{leftText(todo.length, openTodos)}</p>
         </div>
