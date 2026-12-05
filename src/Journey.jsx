@@ -110,7 +110,7 @@ function TopBar({ stage, steps, goStep, openModal }) {
     <header className="topbar">
       <div className="topbar-inner">
         <button className="brand plain" onClick={() => goStep('welcome')} title="Back to the start">
-          <img className="logo-img" src={BRAND + 'sidekick-logo-light.svg'} alt="Sidekick" />
+          <img className="logo-img" src={BRAND + 'sidekick-logo-dark.svg'} alt="Sidekick" />
           <span className="life-file-tag">Life File</span>
         </button>
         <ol className="stepper" aria-label="Progress">

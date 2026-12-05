@@ -426,3 +426,18 @@ h1 { font-weight: 600; }
 .contact-shell { background: var(--subtle); }
 .step-n { background: var(--sage-soft); color: var(--navy); }
 .alert { background: var(--warn-soft); border-color: #F6D3C4; color: #8E2F0B; }
+
+/* ---------- navigation bar in Inky ---------- */
+.topbar { background: var(--navy); border-bottom: 0; backdrop-filter: none; }
+.topbar .stepper button { color: rgba(255,255,255,.72); }
+.topbar .stepper button:hover { background: rgba(255,255,255,.08); color: #fff; }
+.topbar .bullet { border-color: rgba(255,255,255,.4); }
+.topbar .stepper .now button { background: rgba(255,255,255,.12); color: #fff; }
+.topbar .stepper .now .bullet { background: #fff; border-color: #fff; color: var(--navy); }
+.topbar .stepper .done button { color: #EEF3B0; }
+.topbar .stepper .done .bullet { background: var(--zesty); border-color: var(--zesty); color: var(--navy); }
+.topbar .icon-btn { color: rgba(255,255,255,.75); }
+.topbar .icon-btn:hover:not(:disabled) { background: rgba(255,255,255,.1); color: #fff; }
+.topbar .life-file-tag { background: var(--bonbon); }
+.topbar .progress { background: rgba(255,255,255,.14); }
+.topbar .progress span { background: var(--zesty); }
