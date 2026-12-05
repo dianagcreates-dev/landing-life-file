@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { X, UserRound, Camera } from 'lucide-react';
+import { photoToJpeg } from './ai.js';
 import { ACCESS } from './data.js';
 import { ShapeTile } from './Shapes.jsx';
 
@@ -43,13 +44,29 @@ export function Chip({ tone = 'neutral', children }) {
 const TONES = { ok: 'ok', review: 'warn', overdue: 'warn', missing: 'alert' };
 export const StatusChip = ({ status }) => <Chip tone={TONES[status.key]}>{status.label}</Chip>;
 
-export function Avatar({ name, size = 36 }) {
-  const initials = name.split(' ').map((p) => p[0]).slice(0, 2).join('');
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
+// A person's picture, or a neutral default icon when there isn't one.
+export function Avatar({ name, photo, size = 36 }) {
   return (
-    <span className="avatar" style={{ width: size, height: size, fontSize: size * 0.38, background: `hsl(${h} 35% 88%)`, color: `hsl(${h} 40% 28%)` }}>
-      {initials}
+    <span className={'avatar' + (photo ? ' has-photo' : '')} style={{ width: size, height: size }} title={name}>
+      {photo ? <img src={photo} alt={name ? `${name}'s picture` : ''} /> : <UserRound size={Math.round(size * 0.58)} strokeWidth={1.8} aria-hidden="true" />}
+    </span>
+  );
+}
+
+// Avatar with a small camera button to add or change the picture (shrunk to 256 px, kept in this browser).
+export function AvatarPicker({ name, photo, size = 72, onChange }) {
+  const ref = useRef(null);
+  const pick = async (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    try { onChange((await photoToJpeg(f, 256)).dataUrl); } catch { alert('That file could not be opened as a picture.'); }
+  };
+  return (
+    <span className="avatar-picker">
+      <Avatar name={name} photo={photo} size={size} />
+      <button type="button" className="avatar-edit" onClick={() => ref.current.click()} aria-label={photo ? 'Change picture' : 'Add a picture'} title={photo ? 'Change picture' : 'Add a picture'}><Camera size={Math.max(13, Math.round(size * 0.2))} /></button>
+      <input ref={ref} type="file" accept="image/*" hidden onChange={pick} />
     </span>
   );
 }

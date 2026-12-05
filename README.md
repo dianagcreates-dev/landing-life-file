@@ -3,7 +3,7 @@
 A private life vault for international students living abroad, with access the student controls.
 Students organise the practical side of their life (bank, insurance, rental, university, work), choose exactly what each trusted person can see, and prepare an emergency plan so those people know where to begin.
 
-> Hackathon prototype. Everything in it is fictional: Ayesha, a Master's student in Berlin, plus her providers and contacts. Do not enter real passports, bank details or medical records.
+> Hackathon prototype. Everything in it is fictional demo data: Diana Garcia, a Master's student in Berlin, plus her providers and contacts. Do not enter real passports, bank details or medical records.
 
 ## Run it
 
@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints (usually http://localhost:5173). Data is saved in your browser. **Reset demo** (in Demo settings) restores Ayesha's starting point.
+Open the URL Vite prints (usually http://localhost:5173). Data is saved in your browser. **Reset demo** (in Settings, at the bottom of the sidebar) restores the demo's starting point.
 
 ## What's in it
 
@@ -26,9 +26,9 @@ There's no dashboard. The app is a guided journey: one thing per screen, the ste
 | 2. Mailbox | Photograph a German letter. Claude translates it, explains what it means and adds what it asks for to a **to-do list** with due dates |
 | 3. Your people | Invite someone (with a preview of the invitation email), mark accepted (demo), remove |
 | 4. Who sees what | One person per screen: **Now / In an emergency / Never** for each section, plus downloads and an end date. A live preview shows what they'll see, and nothing changes until you confirm |
-| 5. Emergency plan | Steps generated from the records, with gaps linking back to the right section. Call order, your own instructions, and an optional check-in that never shares records |
-| 6. Check it | The trusted contact's actual screen, person by person, including a simulated verified emergency |
-| Summary | Readiness score, open to-dos, what's still to set up, a summary with edit links (including *About you*), and the access history |
+| 5. Emergency plan | Steps generated from the records, with gaps linking back to the right section. Call order and an optional check-in that never shares records |
+| 6. Your Circle | The trusted contact's actual screen, with your picture at the top, person by person, including a simulated verified emergency |
+| Summary | Readiness score, open to-dos, what's still to set up, a summary with edit links (including *About you*, where you can add your picture), and the access history. Ticking off to-dos raises the readiness score |
 
 Inside the app the header shows **Log out** instead of Sign up / Log in. There are no real accounts in the prototype: Log out returns to the welcome page and Log in opens the summary.
 
@@ -39,7 +39,7 @@ Inside the app the header shows **Log out** instead of Sign up / Log in. There a
 **Add from a document (pasted text).** Paste a letter, email or contract. Claude explains it in plain English, finds the dates and actions, fills in a record and shortens bank numbers to the last 4 digits.
 
 - **Demo mode (default):** the sample letters (two photos in the mailbox, three texts in the document reader) have prepared readings and work offline.
-- **Live mode:** add your own Claude API key in **Demo settings** (link at the bottom of the summary). The key stays in your browser's localStorage. Never commit a key. A real launch would call Claude from a server.
+- **Live mode:** add your own Claude API key in **Settings** (bottom of the sidebar). The key stays in your browser's localStorage. Never commit a key. A real launch would call Claude from a server.
 
 The model is `claude-opus-5-5`, with structured JSON output. The code is in [src/ai.js](src/ai.js). The sample letter photos are rendered by `node scripts/build-samples.mjs` (needs Chrome).
 
@@ -51,7 +51,7 @@ The model is `claude-opus-5-5`, with structured JSON output. The code is in [src
 4. **Your people:** Jonas has been invited → *Mark as accepted (demo)*.
 5. **What can Farah see?** Switch *Home* to *In an emergency*, check the preview, then confirm.
 6. **Emergency plan:** one step is missing a detail → *Add detail* jumps to *Your work*.
-7. **Check it:** Farah's screen shows the plan and what's locked → *Simulate verified emergency* → more unlocks.
+7. **Your Circle:** Farah's screen shows the plan and what's locked → *Simulate verified emergency* → more unlocks.
 8. **Finish:** readiness is up, the open to-dos are listed, and the access history shows that Farah looked.
 
 ## Stack

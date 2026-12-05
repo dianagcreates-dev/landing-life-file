@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useReducer } from 'react';
 import { seedState, REQUIRED, LEVELS } from './data.js';
 
-const KEY = 'landing-lifefile-v1';
+const KEY = 'sidekick-demo-v2'; // v2: Diana Garcia demo data
 const Ctx = createContext(null);
 const uid = () => Math.random().toString(36).slice(2, 9);
 
@@ -102,6 +102,8 @@ function reducer(state, a) {
       return { ...state, letters: state.letters.filter((l) => l.id !== a.id), todos: state.todos.filter((t) => t.letterId !== a.id) };
     case 'toggleTodo':
       return { ...state, todos: state.todos.map((t) => (t.id === a.id ? { ...t, done: !t.done } : t)) };
+    case 'contactPhoto':
+      return { ...state, contacts: state.contacts.map((x) => (x.id === a.id ? { ...x, photo: a.photo } : x)) };
     case 'step':
       return { ...state, step: a.step };
     default:
@@ -166,9 +168,11 @@ export function essentials(state) {
   ];
 }
 
+// Readiness: the essentials plus the to-dos from your letters, so ticking off a to-do moves it too.
 export function completion(state) {
   const e = essentials(state);
-  return Math.round((e.filter((x) => x.done).length / e.length) * 100);
+  const done = e.filter((x) => x.done).length + state.todos.filter((t) => t.done).length;
+  return Math.round((done / (e.length + state.todos.length)) * 100);
 }
 
 // What a contact can see in a given situation.

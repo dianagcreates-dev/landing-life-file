@@ -22,9 +22,9 @@ export default function SettingsModal({ onClose }) {
       <div className="settings-row">
         <div className="grow">
           <strong>Demo data</strong>
-          <small className="muted">Start again from Ayesha's example. Your changes in this browser are cleared.</small>
+          <small className="muted">Start again from Diana's example. Your changes in this browser are cleared.</small>
         </div>
-        <button className="btn btn-ghost sm" onClick={() => { if (confirm('Reset the demo to Ayesha\'s starting point?')) { dispatch({ type: 'reset' }); onClose(); } }}>Reset demo</button>
+        <button className="btn btn-ghost sm" onClick={() => { if (confirm('Reset the demo to Diana\'s starting point?')) { dispatch({ type: 'reset' }); onClose(); } }}>Reset demo</button>
       </div>
     </Modal>
   );

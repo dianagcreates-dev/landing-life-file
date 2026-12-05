@@ -42,9 +42,9 @@ export default function ContactView({ contactId, onExit, onSwitch, embedded }) {
 
       <div className="contact-page">
         <header className="cv-head">
-          <img src={import.meta.env.BASE_URL + 'brand/sidekick-icon.svg'} alt="" width="52" height="52" />
+          <Avatar name={state.profile.legalName} photo={state.profile.photo} size={56} />
           <div>
-            <p className="eyebrow">Sidekick</p>
+            <p className="eyebrow">Shared on Sidekick</p>
             <h1>{state.profile.legalName}</h1>
             <p className="muted">Shared with you, {contact.name}, as {contact.relationship.toLowerCase()} · {LEVELS[contact.level].name}</p>
           </div>
@@ -81,12 +81,6 @@ export default function ContactView({ contactId, onExit, onSwitch, embedded }) {
             )}
 
             {see('plan') && <PlanBlock contact={contact} see={see} />}
-            {see('wishes') && state.plan.instructions && (
-              <section className="card">
-                <h3>In {me}'s words</h3>
-                <p className="quote">{state.plan.instructions}</p>
-              </section>
-            )}
             {see('profile') && <ProfileBlock />}
             {CATEGORIES.filter((c) => c.id !== 'profile' && see(c.id)).map((c) => (
               <RecordsBlock key={c.id} cat={c} canDownload={contact.canDownload} />

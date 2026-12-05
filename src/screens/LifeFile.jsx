@@ -3,7 +3,7 @@ import { Plus, Pencil, Trash2, Phone, MapPin, Hash, User, Check } from 'lucide-r
 import { Shape } from '../Shapes.jsx';
 import { useStore, recordStatus, fieldName, fmtDate, essentials } from '../store.jsx';
 import { CATEGORIES, KINDS } from '../data.js';
-import { Modal, Field, StatusChip, Chip, Empty } from '../ui.jsx';
+import { Modal, Field, StatusChip, Chip, Empty, AvatarPicker } from '../ui.jsx';
 
 // One section of Sidekick, shown as its own step in the journey.
 export function CategoryRecords({ cat, openReader }) {
@@ -129,6 +129,14 @@ export function ProfileForm() {
   ];
   return (
     <div className="card">
+      <div className="profile-photo">
+        <AvatarPicker name={p.legalName} photo={p.photo} size={84} onChange={(photo) => dispatch({ type: 'profile', values: { photo } })} />
+        <div>
+          <strong>Your picture</strong>
+          <small className="muted">Helps the people you trust recognise it's you. Optional.</small>
+          {p.photo && <button className="inline-link" onClick={() => dispatch({ type: 'profile', values: { photo: '' } })}>Remove picture</button>}
+        </div>
+      </div>
       <div className="form-grid">
         {F.map(([k, label]) => <Field key={k} label={label}><input value={p[k] || ''} onChange={set(k)} /></Field>)}
       </div>

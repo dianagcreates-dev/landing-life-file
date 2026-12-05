@@ -13,7 +13,6 @@ export const CATEGORIES = [
 export const SHAREABLE = [
   { id: 'plan', label: 'Emergency plan', blurb: 'Who to call and where to begin' },
   ...CATEGORIES,
-  { id: 'wishes', label: 'Personal instructions', blurb: 'Your own notes for the people you trust' },
 ];
 
 export const ACCESS = {
@@ -67,8 +66,8 @@ export function seedState() {
     version: 1,
     step: 'welcome',
     profile: {
-      legalName: 'Ayesha Malik',
-      preferredName: 'Ayesha',
+      legalName: 'Diana Garcia',
+      preferredName: 'Diana',
       address: 'Lindenstraße 14, 10969 Berlin',
       phone: '+49 151 5550 1427',
       university: 'Spree University Berlin, MSc Urban Design',
@@ -119,7 +118,7 @@ export const SAMPLE_DOCS = [
     lang: 'German',
     text: `Rheinwerk Versicherung AG · Kundenservice · Postfach 4410 · 50667 Köln
 
-Frau Ayesha Malik
+Frau Diana Garcia
 Lindenstraße 14
 10969 Berlin
 
@@ -127,7 +126,7 @@ Berlin, 28.11.2026
 
 Versicherungsbestätigung – Privathaftpflichtversicherung "Student Basis"
 
-Sehr geehrte Frau Malik,
+Sehr geehrte Frau Garcia,
 
 vielen Dank für Ihren Antrag. Hiermit bestätigen wir den Versicherungsschutz ab dem 01.12.2026.
 
@@ -149,7 +148,7 @@ Ihr Rheinwerk Kundenservice`,
     lang: 'German',
     text: `Rundfunkbeitrag-Service (Musterbrief)
 
-Frau Ayesha Malik, Lindenstraße 14, 10969 Berlin
+Frau Diana Garcia, Lindenstraße 14, 10969 Berlin
 
 Beitragsnummer: 548 221 907
 
@@ -170,7 +169,7 @@ Fragen? Telefon 01806 555 0110 (Mo–Fr 7–19 Uhr).`,
     text: `From: International Office <international@spree-uni.example>
 Subject: Action needed: re-registration for summer semester 2027
 
-Dear Ayesha Malik (Matriculation no. 609 284),
+Dear Diana Garcia (Matriculation no. 609 284),
 
 Re-registration for the summer semester 2027 is now open. To stay enrolled, please pay the semester contribution of EUR 312.40 by 15 February 2027.
 
@@ -244,7 +243,7 @@ export const MOCK_LETTERS = {
     needsAction: true, category: 'study', kind: 'residence',
     title: 'Residence permit renewal appointment', provider: 'Amt für Aufenthalt Berlin', reference: 'File no. AA-2291-7740', phone: '',
     summary: 'Your student residence permit runs out on 31 March 2027. You have an appointment on 12 January 2027 at 9:30 to extend it, and you need to bring several documents.',
-    translation: `Invitation to an appointment: extending your residence permit\n\nDear Ms Malik,\n\nYour residence permit for the purpose of study expires on 31.03.2027. To extend it, we invite you to a personal appointment:\n\nDate: Tuesday, 12.01.2027, 9:30\nPlace: Musterstraße 5, 13353 Berlin, room 2.14\n\nPlease bring: a valid passport, a current biometric photo, your enrolment certificate for the summer semester 2027, proof of sufficient funds (e.g. bank statements for the last three months) and proof of health insurance.\n\nIf you cannot attend, please cancel by 05.01.2027 at the latest.\n\nFee: €93.00 (payable on site).\n\nKind regards\nK. Brandt`,
+    translation: `Invitation to an appointment: extending your residence permit\n\nDear Ms Garcia,\n\nYour residence permit for the purpose of study expires on 31.03.2027. To extend it, we invite you to a personal appointment:\n\nDate: Tuesday, 12.01.2027, 9:30\nPlace: Musterstraße 5, 13353 Berlin, room 2.14\n\nPlease bring: a valid passport, a current biometric photo, your enrolment certificate for the summer semester 2027, proof of sufficient funds (e.g. bank statements for the last three months) and proof of health insurance.\n\nIf you cannot attend, please cancel by 05.01.2027 at the latest.\n\nFee: €93.00 (payable on site).\n\nKind regards\nK. Brandt`,
     todos: [
       { text: 'Go to the residence permit appointment: Tue 12 Jan, 9:30, Musterstraße 5, room 2.14', due: '2027-01-12' },
       { text: 'Get your summer semester enrolment certificate (pay the €312.40 contribution first)', due: '2027-01-09' },
@@ -258,7 +257,7 @@ export const MOCK_LETTERS = {
     needsAction: false, category: 'health', kind: 'liability-insurance',
     title: 'Personal liability insurance', provider: 'Rheinwerk Versicherung AG', reference: 'Policy no. PH-7731-0458', phone: '0800 5550 640',
     summary: 'Your personal liability insurance ("Privathaftpflicht") starts on 1 December 2026. Nothing to do: €4.90 is taken from your account each month. Keep the claims number handy.',
-    translation: `Insurance confirmation: personal liability insurance "Student Basis"\n\nDear Ms Malik,\n\nThank you for your application. We confirm your cover from 01.12.2026.\n\nPolicy number: PH-7731-0458\nPlan: Student Basis, cover up to €10 million\nPremium: €4.90 per month, debited on the 1st of each month from account …3000\nMinimum term: 12 months, then cancellable monthly.\n\nIf you need to make a claim, you can reach us 24/7 on 0800 5550 640 or at schaden@rheinwerk.example.\n\nPlease keep this letter with your documents.\n\nKind regards\nRheinwerk customer service`,
+    translation: `Insurance confirmation: personal liability insurance "Student Basis"\n\nDear Ms Garcia,\n\nThank you for your application. We confirm your cover from 01.12.2026.\n\nPolicy number: PH-7731-0458\nPlan: Student Basis, cover up to €10 million\nPremium: €4.90 per month, debited on the 1st of each month from account …3000\nMinimum term: 12 months, then cancellable monthly.\n\nIf you need to make a claim, you can reach us 24/7 on 0800 5550 640 or at schaden@rheinwerk.example.\n\nPlease keep this letter with your documents.\n\nKind regards\nRheinwerk customer service`,
     todos: [],
     redacted: ['Bank account number (IBAN) shortened to the last 4 digits: …3000'],
   },
@@ -268,7 +267,7 @@ export const MOCK_LETTERS = {
 export const LETTER_TEXTS = {
   immigration: `Amt für Aufenthalt Berlin · Musterstraße 5 · 13353 Berlin
 
-Frau Ayesha Malik
+Frau Diana Garcia
 Lindenstraße 14
 10969 Berlin
 
@@ -277,7 +276,7 @@ Aktenzeichen: AA-2291-7740
 
 Einladung zur Vorsprache – Verlängerung Ihres Aufenthaltstitels
 
-Sehr geehrte Frau Malik,
+Sehr geehrte Frau Garcia,
 
 Ihr Aufenthaltstitel zum Zweck des Studiums läuft am 31.03.2027 ab. Für die Verlängerung laden wir Sie zu einem persönlichen Termin ein:
 

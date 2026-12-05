@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Pencil, Circle, LogOut, UserRound, LayoutList } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, Pencil, Circle, LogOut, UserRound, LayoutList, Settings } from 'lucide-react';
 import { Shape, ShapeTile } from './Shapes.jsx';
 import { useStore, essentials, completion, recordStatus, planSteps, timeAgo } from './store.jsx';
 import { CATEGORIES, SHAREABLE } from './data.js';
@@ -21,7 +21,7 @@ export const STAGES = [
   { label: 'Your people', shape: 'cloud', color: 'bonbon', blurb: 'Invite the people you trust, near and far.' },
   { label: 'Who sees what', shape: 'checker', color: 'currentColor', blurb: 'Choose, person by person, what they can see and when.' },
   { label: 'Emergency plan', shape: 'burst', color: 'tango', blurb: 'Who to call first and where everything is.' },
-  { label: 'Check it', shape: 'sparkle', color: 'zesty', blurb: 'See exactly what each person sees.' },
+  { label: 'Your Circle', shape: 'sparkle', color: 'zesty', blurb: 'See exactly what each person you trust can see.' },
 ];
 
 const SECTION_COPY = {
@@ -44,7 +44,7 @@ function buildSteps(state) {
       ? contacts.map((c, i) => ({ id: 'perm:' + c.id, stage: 3, nav: c.name.split(' ')[0], sub: `Person ${i + 1} of ${contacts.length}`, title: `What can ${c.name.split(' ')[0]} see?`, why: 'Being family doesn\'t unlock anything. Start with less: you can add more, or take it back, at any time.' }))
       : [{ id: 'perm:none', stage: 3, title: 'Who sees what', why: 'Invite someone first, then come back here.' }]),
     { id: 'plan', stage: 4, title: 'Your emergency plan', why: 'If something happens, this is where the people you trust begin.' },
-    { id: 'preview', stage: 5, title: 'See it through their eyes', why: 'This is exactly what each person sees today, and what unlocks only in a verified emergency.' },
+    { id: 'preview', stage: 5, title: 'Your Circle', why: 'Exactly what each person you trust sees today, and what unlocks only in a verified emergency.' },
     { id: 'done' },
   ];
 }
@@ -64,7 +64,7 @@ export default function Journey({ openModal }) {
   if (state.step === 'signup') return <SignUp goStep={goStep} />;
 
   const index = steps.findIndex((s) => s.id === state.step);
-  const step = index === -1 ? { id: 'profile', title: 'About you', why: 'The basics that help the people you trust know who they\'re helping. Nobody sees it until you share it.' } : steps[index];
+  const step = index === -1 ? { id: 'profile', title: 'About you', why: '' } : steps[index];
   const next = steps[index + 1];
   const prev = steps[index - 1];
   const nextLabel = !next ? '' : next.id === 'done' ? 'Finish' : next.stage !== step.stage ? `Next: ${STAGES[next.stage].label}` : 'Next';
@@ -73,7 +73,7 @@ export default function Journey({ openModal }) {
     <div className="journey">
       <Header goStep={goStep} variant="app" />
       <div className="app-shell">
-        <Sidebar steps={steps} current={step} goStep={goStep} />
+        <Sidebar steps={steps} current={step} goStep={goStep} openModal={openModal} />
         <div className="app-main">
           {step.id === 'done' ? <Done goStep={goStep} openModal={openModal} /> : (
             <>
@@ -81,7 +81,7 @@ export default function Journey({ openModal }) {
                 <header className="step-head">
                   {step.stage !== undefined && <p className="eyebrow">Step {step.stage + 1} of {STAGES.length}{step.sub && <> · {step.sub}</>}</p>}
                   <h1>{step.title}</h1>
-                  <p className="lead">{step.why}</p>
+                  {step.why && <p className="lead">{step.why}</p>}
                 </header>
                 <div className="step-body">
                   {step.id === 'profile' && <ProfileForm />}
@@ -140,7 +140,7 @@ function Header({ goStep, variant }) {
   );
 }
 
-function Sidebar({ steps, current, goStep }) {
+function Sidebar({ steps, current, goStep, openModal }) {
   const { state } = useStore();
   const openTodos = state.todos.filter((t) => !t.done).length;
   const stage = current.id === 'done' ? STAGES.length : current.stage;
@@ -174,6 +174,7 @@ function Sidebar({ steps, current, goStep }) {
       <div className="side-extra">
         <button className={'side-item' + (current.id === 'done' ? ' on' : '')} onClick={() => goStep('done')}><LayoutList size={18} /> <span className="grow">Summary</span></button>
         <button className={'side-item' + (current.id === 'profile' ? ' on' : '')} onClick={() => goStep('profile')}><UserRound size={18} /> <span className="grow">About you</span></button>
+        <button className="side-item" onClick={() => openModal('settings')}><Settings size={18} /> <span className="grow">Settings</span></button>
       </div>
       <div className="side-progress">
         <span>{completion(state)}% ready</span>
@@ -212,7 +213,7 @@ function PreviewStep() {
       <div className="person-tabs">
         {state.contacts.map((c) => (
           <button key={c.id} className={'person-tab' + (c.id === id ? ' on' : '')} onClick={() => setId(c.id)}>
-            <Avatar name={c.name} size={28} /> {c.name}
+            <Avatar name={c.name} photo={c.photo} size={28} /> {c.name}
           </button>
         ))}
       </div>
@@ -221,9 +222,34 @@ function PreviewStep() {
   );
 }
 
+// Cards near the left and right edges fade out as a whole (no gradient across a card).
+function useEdgeFade() {
+  const ref = useRef(null);
+  useEffect(() => {
+    let raf;
+    const tick = () => {
+      const box = ref.current;
+      if (box) {
+        const { left, right } = box.getBoundingClientRect();
+        for (const card of box.querySelectorAll('.stage-card')) {
+          const r = card.getBoundingClientRect();
+          const centre = r.left + r.width / 2;
+          const d = Math.min(centre - left, right - centre);
+          card.style.opacity = Math.max(0, Math.min(1, d / (r.width * 0.9))).toFixed(3);
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return ref;
+}
+
 function Welcome({ goStep }) {
   // The row is drawn twice so the slide can loop without a gap.
   const loop = [...STAGES, ...STAGES.map((s) => ({ ...s, copy: true }))];
+  const marquee = useEdgeFade();
   return (
     <div className="journey">
       <Header goStep={goStep} variant="welcome" />
@@ -235,7 +261,7 @@ function Welcome({ goStep }) {
         </section>
       </main>
 
-      <section className="marquee" aria-label="What Sidekick does">
+      <section className="marquee" ref={marquee} aria-label="What Sidekick does">
         <ol className="marquee-track">
           {loop.map((s) => (
             <li key={s.label + (s.copy ? '-copy' : '')} className="stage-card" aria-hidden={s.copy ? true : undefined}>
@@ -292,11 +318,11 @@ function Done({ goStep, openModal }) {
         <div>
           <p className="eyebrow">Summary</p>
           <h1>{pct === 100 ? `Your Sidekick is ready, ${state.profile.preferredName}.` : `Nearly there, ${state.profile.preferredName}.`}</h1>
-          <p className="lead">{todo.length ? `${todo.length} thing${todo.length > 1 ? 's' : ''} left to make it complete.` : 'Everything essential is in place. We\'ll remind you when something needs a review.'}</p>
+          <p className="lead">{leftText(todo.length, openTodos)}</p>
         </div>
       </section>
 
-      {openTodos > 0 && <TodoList compact />}
+      {state.todos.length > 0 && <TodoList />}
 
       {todo.length > 0 && (
         <section className="card">
@@ -354,7 +380,14 @@ function Done({ goStep, openModal }) {
       </section>
 
       <p className="boundary">Sidekick gives the people you trust organised information. It doesn't transfer money, grant bank access, replace a will or give anyone legal authority to act for you.</p>
-      <p className="boundary"><button className="inline-link" onClick={() => openModal('settings')}>Demo settings</button>: Claude API key and reset demo</p>
     </main>
   );
+}
+
+// "3 things left: 1 to set up and 2 to-dos from your letters."
+function leftText(setup, todos) {
+  const n = setup + todos;
+  if (!n) return 'Everything is in place and every to-do is done. We\'ll remind you when something needs a review.';
+  const parts = [setup && `${setup} to set up`, todos && `${todos} to-do${todos > 1 ? 's' : ''} from your letters`].filter(Boolean);
+  return `${n} thing${n > 1 ? 's' : ''} left: ${parts.join(' and ')}.`;
 }

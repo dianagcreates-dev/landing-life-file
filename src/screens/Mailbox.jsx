@@ -83,7 +83,7 @@ export function MailboxStep({ openModal }) {
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
           </div>
           <div className="samples">
-            <span className="muted small">Or try a sample letter:</span>
+            <span className="muted small">Letters you've saved:</span>
             {LETTER_SAMPLES.map((s) => (
               <button key={s.id} className="sample-thumb" onClick={() => read({ src: BASE + s.image, image: s.image, sampleId: s.id })}>
                 <img src={BASE + s.image} alt="" /><span>{s.label}</span>
@@ -93,7 +93,6 @@ export function MailboxStep({ openModal }) {
           {phase === 'error' && (
             <p className="warn-text">{error} {error.includes('API key') && <button className="inline-link" onClick={() => openModal('settings')}>Open settings</button>}</p>
           )}
-          <p className="muted small privacy-note"><ShieldCheck size={14} /> Bank numbers are shortened automatically. Your photo isn't shared with anyone.</p>
         </section>
       ) : phase === 'reading' ? (
         <section className="card reading-card">
@@ -168,7 +167,7 @@ export function TodoList({ compact }) {
 
   return (
     <section className="card todo-card">
-      <div className="card-head"><h3>To-do list</h3><span className="muted small">{open.length} open</span></div>
+      <div className="card-head"><h3>To-do list</h3><span className="muted small">{done.length} of {state.todos.length} done</span></div>
       {!list.length ? <p className="muted">Nothing to do. Nice.</p> : (
         <ul className="todos">
           {list.map((t) => {

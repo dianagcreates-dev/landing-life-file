@@ -3,7 +3,7 @@ import { UserX, MailCheck, MapPin } from 'lucide-react';
 import { Shape } from '../Shapes.jsx';
 import { useStore } from '../store.jsx';
 import { LEVELS } from '../data.js';
-import { Modal, Field, Avatar, Chip, Empty } from '../ui.jsx';
+import { Modal, Field, AvatarPicker, Chip, Empty } from '../ui.jsx';
 
 export function CircleStep() {
   const { state, dispatch } = useStore();
@@ -23,7 +23,7 @@ export function CircleStep() {
           {state.contacts.map((c) => (
             <article key={c.id} className="card contact">
               <div className="contact-top">
-                <Avatar name={c.name} size={48} />
+                <AvatarPicker name={c.name} photo={c.photo} size={48} onChange={(photo) => dispatch({ type: 'contactPhoto', id: c.id, photo })} />
                 <div className="grow">
                   <h3>{c.name}</h3>
                   <p className="muted">{c.relationship}</p>

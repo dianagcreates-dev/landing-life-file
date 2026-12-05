@@ -58,20 +58,13 @@ export function PlanStep({ goStep }) {
           {order.map((c, i) => (
             <li key={c.id}>
               <span className="step-n">{i + 1}</span>
-              <Avatar name={c.name} size={32} />
+              <Avatar name={c.name} photo={c.photo} size={32} />
               <div className="grow"><strong>{c.name}</strong><small className="muted">{c.relationship} · {c.phone}</small></div>
               <button className="icon-btn" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up"><ArrowUp size={16} /></button>
               <button className="icon-btn" disabled={i === order.length - 1} onClick={() => move(i, 1)} aria-label="Move down"><ArrowDown size={16} /></button>
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className="card">
-        <h3>In your own words</h3>
-        <Field label="Instructions for the people you trust" hint="Who speaks which language, where the spare key is, who to tell first. Only people you allowed to see “Personal instructions” can read this.">
-          <textarea rows={5} value={plan.instructions} onChange={(e) => setPlan({ instructions: e.target.value })} />
-        </Field>
       </section>
 
       <section className="card">
