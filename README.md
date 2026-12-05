@@ -66,4 +66,4 @@ The logo files are in `public/brand/` (SVG and PNG, dark and light, plus an app 
 | Zesty | `#D8E42B` | "Done" states, highlights on dark |
 | Tango | `#E63E18` | Labels, warnings, missing details |
 | Bonbon | `#F9B0D8` | The AI document reader |
-| Background | `#FCF7EC` | Page background |
+| Background | `#FFFFFF` | Page background (white) |

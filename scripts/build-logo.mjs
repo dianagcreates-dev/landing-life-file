@@ -75,7 +75,7 @@ function logo(theme, withBg) {
   const wm = wordmark(320 + GAP, 236, SIZE, dark ? C.cream : C.inky, dark ? C.zesty : C.tango);
   const w = Math.ceil(320 + GAP + wm.width + PAD * 2);
   const h = 320 + PAD * 2;
-  const bg = withBg ? `<rect width="${w}" height="${h}" fill="${dark ? C.inky : C.cream}"/>` : '';
+  const bg = withBg ? `<rect width="${w}" height="${h}" fill="${dark ? C.inky : '#FFFFFF'}"/>` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Sidekick">${bg}<g transform="translate(${PAD} ${PAD})">${em}${wm.svg}</g></svg>\n`;
 }
 
@@ -84,7 +84,7 @@ function icon(theme) {
   const em = emblem(dark
     ? { body: C.cream, face: C.inky, card: C.bonbon, cardLine: C.inky, spark: C.tango, marks: C.zesty }
     : { body: C.inky, face: C.cream, card: C.bonbon, cardLine: C.inky, spark: C.tango, marks: C.tango });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Sidekick"><rect width="400" height="400" rx="96" fill="${dark ? C.inky : C.cream}"/><g transform="translate(46 42) scale(0.97)">${em}</g></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Sidekick"><rect width="400" height="400" rx="96" fill="${dark ? C.inky : '#FFFFFF'}"/><g transform="translate(46 42) scale(0.97)">${em}</g></svg>\n`;
 }
 
 const out = new URL('../public/brand/', import.meta.url);
