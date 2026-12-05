@@ -742,3 +742,8 @@ h1 { font-weight: 600; }
 .side-progress { font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .side-shape { animation: none; } }
 @media (max-width: 900px) { .side-item { font-size: 15px; padding: 8px 10px; } }
+
+/* Dark theme: Inky icons turn white so they never sit blue on blue */
+[data-theme="dark"] .shape [fill="#102B84"] { fill: #FFFFFF; }
+[data-theme="dark"] .shape [stroke="#102B84"] { stroke: #FFFFFF; }
+[data-theme="dark"] .stage-card .shape [fill="#102B84"] { fill: #102B84; }

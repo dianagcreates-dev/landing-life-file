@@ -61,13 +61,13 @@ export default function ContactView({ contactId, onExit, onSwitch, embedded }) {
         ) : (
           <>
             <div className="notice">
-              <Shape name="daisy" color="inky" size={18} />
+              <Shape name="daisy" color="tango" size={18} />
               <p>{me} chose what you can see. This is information to help you know where to begin. It isn't legal authority to act for {me}. {me} can see when you open this page.</p>
             </div>
 
             {hasEmergencyOnly && (
               <div className={'situation' + (emergency ? ' on' : '')}>
-                <Shape name={emergency ? 'burst' : 'flower'} color={emergency ? 'tango' : 'inky'} size={24} />
+                <Shape name={emergency ? 'burst' : 'flower'} color={emergency ? 'tango' : 'zesty'} size={24} />
                 <div className="grow">
                   <strong>{emergency ? 'Verified emergency (demo)' : 'Everyday access'}</strong>
                   <small>{emergency
