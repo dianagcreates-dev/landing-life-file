@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Eye, Lock, Unlock, ShieldAlert, Check } from 'lucide-react';
+import { Lock, Check } from 'lucide-react';
+import { Shape } from '../Shapes.jsx';
 import { useStore, canSee } from '../store.jsx';
 import { SHAREABLE, LEVELS } from '../data.js';
 import { AccessPicker, Switch, Field, Chip } from '../ui.jsx';
@@ -74,19 +75,19 @@ export function AccessBuilder({ contact, onDirty }) {
       </section>
 
       <aside className="card preview-card">
-        <h3><Eye size={17} /> What {first} sees</h3>
+        <h3><Shape name="sparkle" color="tango" size={18} /> What {first} sees</h3>
         <div className="segmented small-seg">
           <button className={'seg' + (!emergency ? ' on' : '')} onClick={() => setSituation('everyday')}>Everyday</button>
           <button className={'seg' + (emergency ? ' on' : '')} onClick={() => setSituation('emergency')}>Verified emergency</button>
         </div>
-        {emergency && <p className="hint-box"><ShieldAlert size={15} /> Only after the emergency is verified. A missed check-in alone never unlocks anything.</p>}
+        {emergency && <p className="hint-box"><Shape name="burst" color="tango" size={16} /> Only after the emergency is verified. A missed check-in alone never unlocks anything.</p>}
 
         <div className="mini-view">
-          <p className="mini-title">{state.profile.preferredName}'s Life File</p>
+          <p className="mini-title">{state.profile.preferredName}'s Sidekick</p>
           {visible.length === 0 ? <p className="muted small">Nothing yet. {first} only knows they're in your circle.</p> : (
             <ul>
               {visible.map((s) => (
-                <li key={s.id}><Unlock size={14} /> {s.label}
+                <li key={s.id}><Shape name="flower" color="inky" size={13} /> {s.label}
                   {preview.perms[s.id] === 'emergency' && <Chip tone="alert">Emergency</Chip>}
                 </li>
               ))}

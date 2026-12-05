@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Plus, Pencil, Trash2, Phone, MapPin, Hash, User, Sparkles, Check, FileText, Lightbulb } from 'lucide-react';
+import { Plus, Pencil, Trash2, Phone, MapPin, Hash, User, Check } from 'lucide-react';
+import { Shape } from '../Shapes.jsx';
 import { useStore, recordStatus, fieldName, fmtDate, essentials } from '../store.jsx';
 import { CATEGORIES, KINDS } from '../data.js';
 import { Modal, Field, StatusChip, Chip, Empty } from '../ui.jsx';
 
-// One section of the Life File, shown as its own step in the journey.
+// One section of Sidekick, shown as its own step in the journey.
 export function CategoryRecords({ cat, openReader }) {
   const { state, dispatch } = useStore();
   const [editing, setEditing] = useState(null);
@@ -16,15 +17,15 @@ export function CategoryRecords({ cat, openReader }) {
     <>
       {tips.map((t) => (
         <div key={t.id} className="tip">
-          <Lightbulb size={18} />
+          <Shape name="sparkle" color="tango" size={22} />
           <div className="grow"><strong>{t.label}</strong>{t.hint && <small className="muted">{t.hint}</small>}</div>
-          {t.go === 'reader' && <button className="btn btn-soft sm" onClick={openReader}><Sparkles size={14} /> Add from letter</button>}
+          {t.go === 'reader' && <button className="btn btn-soft sm" onClick={openReader}><Shape name="sparkle" color="tango" size={14} /> Add from letter</button>}
         </div>
       ))}
 
       {records.length === 0 ? (
-        <Empty icon={FileText} title={`No ${label.toLowerCase()} records yet`}>
-          Add one by hand, or paste a letter and let Life File fill it in.
+        <Empty title={`No ${label.toLowerCase()} records yet`}>
+          Add one by hand, or paste a letter and let Sidekick fill it in.
         </Empty>
       ) : (
         <div className="record-list">
@@ -34,7 +35,7 @@ export function CategoryRecords({ cat, openReader }) {
               <article key={r.id} className="card record">
                 <div className="record-top">
                   <div>
-                    <span className="kind">{KINDS[r.kind] || 'Record'}{r.source === 'ai' && <Chip tone="ai"><Sparkles size={11} /> From document</Chip>}</span>
+                    <span className="kind">{KINDS[r.kind] || 'Record'}{r.source === 'ai' && <Chip tone="ai"><Shape name="sparkle" color="tango" size={11} /> From document</Chip>}</span>
                     <h3>{r.title}</h3>
                     <p className="muted">{r.provider || <em>Provider missing</em>}</p>
                   </div>
@@ -63,7 +64,7 @@ export function CategoryRecords({ cat, openReader }) {
 
       <div className="add-row">
         <button className="btn btn-ghost" onClick={() => setEditing({ category: cat, kind: 'other', source: 'manual' })}><Plus size={16} /> Add by hand</button>
-        <button className="btn btn-soft" onClick={openReader}><Sparkles size={16} /> Add from a document</button>
+        <button className="btn btn-soft" onClick={openReader}><Shape name="sparkle" color="tango" size={16} /> Add from a document</button>
       </div>
 
       {editing && <RecordEditor record={editing} onClose={() => setEditing(null)} />}

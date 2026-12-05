@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { ACCESS } from './data.js';
+import { ShapeTile } from './Shapes.jsx';
 
 export function Modal({ title, subtitle, onClose, children, footer, wide }) {
   useEffect(() => {
@@ -88,10 +89,10 @@ export function Switch({ checked, onChange, label }) {
   );
 }
 
-export function Empty({ icon: Icon, title, children }) {
+export function Empty({ shape = 'blob', color = 'bonbon', title, children }) {
   return (
     <div className="empty">
-      {Icon && <Icon size={28} />}
+      <ShapeTile name={shape} color={color} size={56} />
       <strong>{title}</strong>
       <p className="muted">{children}</p>
     </div>

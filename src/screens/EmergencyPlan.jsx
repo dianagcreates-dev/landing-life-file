@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowUp, ArrowDown, AlertTriangle, CheckCircle2, BellRing, Printer } from 'lucide-react';
+import { ArrowUp, ArrowDown, CheckCircle2, Printer } from 'lucide-react';
+import { Shape } from '../Shapes.jsx';
 import { useStore, planSteps } from '../store.jsx';
 import { Avatar, Switch, Field } from '../ui.jsx';
 
@@ -22,7 +23,7 @@ export function PlanStep({ goStep }) {
     <>
       {gaps.length > 0 && (
         <div className="alert">
-          <AlertTriangle size={18} />
+          <Shape name="burst" color="tango" size={22} />
           <div>
             <strong>{gaps.length} step{gaps.length > 1 ? 's are' : ' is'} missing a detail.</strong>
             <span> The people you trust would get stuck here. Use "Add detail" to fix it.</span>
@@ -35,7 +36,7 @@ export function PlanStep({ goStep }) {
           <h3>Where to begin</h3>
           <button className="btn btn-ghost sm" onClick={() => window.print()}><Printer size={14} /> Print</button>
         </div>
-        <p className="muted small">Built from your Life File. It updates itself when your records change.</p>
+        <p className="muted small">Built from your Sidekick. It updates itself when your records change.</p>
         <ol className="steps">
           {steps.map((s, i) => (
             <li key={s.id} className={s.ok ? '' : 'gap'}>
@@ -74,7 +75,7 @@ export function PlanStep({ goStep }) {
       </section>
 
       <section className="card">
-        <h3><BellRing size={17} /> Check-in (optional)</h3>
+        <h3><Shape name="sun" color="tango" size={18} /> Check-in (optional)</h3>
         <p className="muted small">If you go quiet, someone checks on you. A missed check-in only sends a message. It never shares your records.</p>
         <Switch checked={plan.checkIn.enabled} onChange={(v) => setPlan({ checkIn: { ...plan.checkIn, enabled: v } })} label="Remind me to check in" />
         {plan.checkIn.enabled && (
@@ -90,7 +91,7 @@ export function PlanStep({ goStep }) {
               </select>
             </Field>
             <button className="btn btn-ghost sm" onClick={() => { dispatch({ type: 'missedCheckIn' }); setMissed(true); }}>Simulate a missed check-in (demo)</button>
-            {missed && <p className="hint-box">{state.contacts.find((c) => c.id === plan.checkIn.notify)?.name || 'Your contact'} got a message: "{state.profile.preferredName} missed a check-in. Could you reach out?" Nothing from your Life File was shared.</p>}
+            {missed && <p className="hint-box">{state.contacts.find((c) => c.id === plan.checkIn.notify)?.name || 'Your contact'} got a message: "{state.profile.preferredName} missed a check-in. Could you reach out?" Nothing from your Sidekick was shared.</p>}
           </div>
         )}
       </section>

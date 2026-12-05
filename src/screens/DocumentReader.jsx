@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles, FileText, CalendarDays, ListChecks, EyeOff, HelpCircle, Loader2, KeyRound } from 'lucide-react';
+import { Shape, ShapeTile } from '../Shapes.jsx';
 import { useStore, fmtDate } from '../store.jsx';
 import { readDocument } from '../ai.js';
 import { SAMPLE_DOCS, CATEGORIES, KINDS } from '../data.js';
@@ -57,12 +57,12 @@ export default function DocumentReader({ onClose, go }) {
         <button className="btn btn-ghost" onClick={() => setPhase('input')}>Read another</button>
         <span className="grow" />
         <button className="btn btn-ghost" onClick={onClose}>Discard</button>
-        <button className="btn btn-primary" onClick={save} disabled={!result.title}>Save to my Life File</button>
+        <button className="btn btn-primary" onClick={save} disabled={!result.title}>Save to my Sidekick</button>
       </> : phase === 'input' || phase === 'error' ? <>
-        <span className="mode">{apiKey ? <><Sparkles size={14} /> Live: Claude reads your text</> : <><KeyRound size={14} /> Demo mode: sample letters only</>}</span>
+        <span className="mode">{apiKey ? <><Shape name="sparkle" color="tango" size={14} /> Live: Claude reads your text</> : <><Shape name="asterisk" color="inky" size={13} /> Demo mode: sample letters only</>}</span>
         <span className="grow" />
         <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-        <button className="btn btn-primary" onClick={run} disabled={!text.trim()}><Sparkles size={15} /> Read it for me</button>
+        <button className="btn btn-primary" onClick={run} disabled={!text.trim()}><Shape name="sparkle" color="tango" size={15} /> Read it for me</button>
       </> : null}>
 
       {(phase === 'input' || phase === 'error') && (
@@ -71,7 +71,7 @@ export default function DocumentReader({ onClose, go }) {
           <div className="samples">
             {SAMPLE_DOCS.map((d) => (
               <button key={d.id} className={'sample' + (sampleId === d.id ? ' on' : '')} onClick={() => pickSample(d)}>
-                <FileText size={16} /> <span>{d.label}</span> <small>{d.lang}</small>
+                <Shape name="quarter" color="bonbon" size={16} /> <span>{d.label}</span> <small>{d.lang}</small>
               </button>
             ))}
           </div>
@@ -84,7 +84,7 @@ export default function DocumentReader({ onClose, go }) {
 
       {phase === 'working' && (
         <div className="working">
-          <Loader2 className="spin" size={28} />
+          <Shape name="sun" color="bonbon" size={44} className="spin" />
           <ul>
             {STEPS.map((s, i) => <li key={s} className={i < step ? 'done' : i === step ? 'now' : ''}>{s}</li>)}
           </ul>
@@ -94,7 +94,7 @@ export default function DocumentReader({ onClose, go }) {
       {phase === 'result' && result && (
         <div className="reading">
           <div className="reading-summary">
-            <div className="ai-icon"><Sparkles size={18} /></div>
+            <ShapeTile name="burst" color="bonbon" size={40} />
             <div>
               <p className="eyebrow">What this is {result.mode === 'demo' && <Chip>Demo reading</Chip>}</p>
               <p className="summary">{result.summary}</p>
@@ -104,13 +104,13 @@ export default function DocumentReader({ onClose, go }) {
           <div className="grid-2 tight">
             {result.keyDates?.length > 0 && (
               <div className="mini-card">
-                <h4><CalendarDays size={15} /> Key dates</h4>
+                <h4><Shape name="sun" color="tango" size={15} /> Key dates</h4>
                 <ul>{result.keyDates.map((d) => <li key={d.label}><strong>{fmtDate(d.date) || d.date}</strong> {d.label}</li>)}</ul>
               </div>
             )}
             {result.actions?.length > 0 && (
               <div className="mini-card">
-                <h4><ListChecks size={15} /> You may need to</h4>
+                <h4><Shape name="stairs" color="inky" size={14} /> You may need to</h4>
                 <ul>{result.actions.map((a) => <li key={a}>{a}</li>)}</ul>
               </div>
             )}
@@ -141,10 +141,10 @@ export default function DocumentReader({ onClose, go }) {
           {(result.notFound?.length > 0 || result.redacted?.length > 0) && (
             <div className="grid-2 tight">
               {result.notFound?.length > 0 && (
-                <p className="hint-box"><HelpCircle size={15} /> Not in the document, so left empty: {result.notFound.join(', ')}.</p>
+                <p className="hint-box"><Shape name="asterisk" color="inky" size={15} /> Not in the document, so left empty: {result.notFound.join(', ')}.</p>
               )}
               {result.redacted?.length > 0 && (
-                <p className="hint-box"><EyeOff size={15} /> Kept out on purpose: {result.redacted.join('; ')}.</p>
+                <p className="hint-box"><Shape name="dome" color="inky" size={15} /> Kept out on purpose: {result.redacted.join('; ')}.</p>
               )}
             </div>
           )}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, User, FolderLock, Users, SlidersHorizontal, LifeBuoy, Eye, Settings, RotateCcw, Sparkles, Pencil, CheckCircle2, Circle, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Settings, RotateCcw, Pencil, Circle } from 'lucide-react';
+import { Shape, ShapeTile } from './Shapes.jsx';
 import { useStore, essentials, completion, recordStatus, planSteps, timeAgo } from './store.jsx';
 import { CATEGORIES, SHAREABLE } from './data.js';
 import { Ring, Avatar } from './ui.jsx';
@@ -13,12 +14,12 @@ import '@fontsource/fredoka/600.css';
 const BRAND = import.meta.env.BASE_URL + 'brand/';
 
 const STAGES = [
-  { label: 'About you', icon: User, blurb: 'The basics: where you live, study and work.' },
-  { label: 'Your Life File', icon: FolderLock, blurb: 'Bank, insurance, home, studies and work, one section at a time.' },
-  { label: 'Your people', icon: Users, blurb: 'Invite the people you trust, near and far.' },
-  { label: 'Who sees what', icon: SlidersHorizontal, blurb: 'Choose, person by person, what they can see and when.' },
-  { label: 'Emergency plan', icon: LifeBuoy, blurb: 'Who to call first and where everything is.' },
-  { label: 'Check it', icon: Eye, blurb: 'See exactly what each person sees.' },
+  { label: 'About you', shape: 'flower', color: 'zesty', blurb: 'The basics: where you live, study and work.' },
+  { label: 'Your essentials', shape: 'arch', color: 'tango', blurb: 'Bank, insurance, home, studies and work, one section at a time.' },
+  { label: 'Your people', shape: 'cloud', color: 'bonbon', blurb: 'Invite the people you trust, near and far.' },
+  { label: 'Who sees what', shape: 'checker', color: 'white', blurb: 'Choose, person by person, what they can see and when.' },
+  { label: 'Emergency plan', shape: 'burst', color: 'tango', blurb: 'Who to call first and where everything is.' },
+  { label: 'Check it', shape: 'sparkle', color: 'zesty', blurb: 'See exactly what each person sees.' },
 ];
 
 const SECTION_COPY = {
@@ -84,7 +85,7 @@ export default function Journey({ openModal }) {
           {step.id.startsWith('perm:') && step.id !== 'perm:none' && (
             <AccessBuilder key={step.id} contact={state.contacts.find((c) => 'perm:' + c.id === step.id)} onDirty={setBlocked} />
           )}
-          {step.id === 'perm:none' && <button className="btn btn-soft" onClick={() => goStep('circle')}><Users size={16} /> Invite someone</button>}
+          {step.id === 'perm:none' && <button className="btn btn-soft" onClick={() => goStep('circle')}><Shape name="cloud" color="bonbon" size={18} /> Invite someone</button>}
           {step.id === 'plan' && <PlanStep goStep={goStep} />}
           {step.id === 'preview' && <PreviewStep />}
         </div>
@@ -157,34 +158,45 @@ function PreviewStep() {
 }
 
 function Welcome({ onStart, openModal }) {
-  const { state, dispatch } = useStore();
+  const { dispatch } = useStore();
   return (
-    <div className="welcome">
-      <div className="welcome-top">
-        <span className="brand"><img className="logo-img" src={BRAND + 'sidekick-logo-dark.svg'} alt="Sidekick" /></span>
-        <Menu openModal={openModal} onReset={() => { if (confirm('Reset the demo to Ayesha\'s starting point?')) dispatch({ type: 'reset' }); }} />
-      </div>
-      <div className="welcome-inner">
-        <p className="eyebrow light">Build your life abroad. Keep it connected.</p>
-        <h1>Get your life abroad organised, and decide who you trust with it.</h1>
-        <p className="welcome-lead">Life File keeps the important details of your life in one private place. If something unexpected happens, the people you choose know where to begin. You stay in charge of what they see.</p>
+    <div className="journey">
+      <header className="topbar">
+        <div className="topbar-inner">
+          <span className="brand"><img className="logo-img" src={BRAND + 'sidekick-logo-dark.svg'} alt="Sidekick" /></span>
+          <span className="grow" />
+          <Menu openModal={openModal} onReset={() => { if (confirm('Reset the demo to Ayesha\'s starting point?')) dispatch({ type: 'reset' }); }} />
+        </div>
+      </header>
 
+      <main className="welcome">
+        <section className="welcome-hero">
+          <div>
+            <h1>Far from home. Never out of the loop.</h1>
+            <p className="welcome-lead">Your life abroad comes with a lot of moving parts. Sidekick brings your documents, contacts and essential details together, so the people you trust can find their way around when they need to. Your information, your rules.</p>
+            <div className="welcome-cta">
+              <button className="btn btn-primary lg" onClick={onStart}>Get started <ArrowRight size={18} /></button>
+              <span className="muted">About 10 minutes. Saved as you go.</span>
+            </div>
+          </div>
+          <div className="shape-board" aria-hidden="true">
+            {[['flower', 'zesty'], ['burst', 'bonbon'], ['sparkle', 'white'], ['arch', 'tango'], ['daisy', 'bonbon'], ['rainbow', 'zesty'],
+              ['triangle', 'tango'], ['sun', 'zesty'], ['checker', 'bonbon'], ['dome', 'white'], ['rays', 'tango'], ['cross', 'zesty']].map(([n, c]) => (
+              <Shape key={n} name={n} color={c} size={58} />
+            ))}
+          </div>
+        </section>
+
+        <h2 className="welcome-sub">How it works</h2>
         <ol className="welcome-steps">
           {STAGES.map((s, i) => (
             <li key={s.label}>
-              <span className="ws-icon"><s.icon size={18} /></span>
-              <div><strong>{i + 1}. {s.label}</strong><small>{s.blurb}</small></div>
+              <ShapeTile name={s.shape} color={s.color} size={44} />
+              <div><strong>{i + 1}. {s.label}</strong><small className="muted">{s.blurb}</small></div>
             </li>
           ))}
         </ol>
-
-        <div className="welcome-cta">
-          <button className="btn btn-mint lg" onClick={onStart}>Start <ArrowRight size={18} /></button>
-          <span>About 10 minutes. Saved as you go. You can stop at any time.</span>
-        </div>
-        <p className="welcome-demo">Demo: it's filled in with the story of {state.profile.legalName}, a fictional Master's student in Berlin.</p>
-        <p className="welcome-principle"><ShieldCheck size={16} /> Your life is yours. Your information is yours. You decide who gets access when it matters.</p>
-      </div>
+      </main>
     </div>
   );
 }
@@ -215,7 +227,7 @@ function Done({ goStep, openModal }) {
           <Ring value={pct} size={132} />
           <div>
             <p className="eyebrow">All steps done</p>
-            <h1>{pct === 100 ? `Your Life File is ready, ${state.profile.preferredName}.` : `Nearly there, ${state.profile.preferredName}.`}</h1>
+            <h1>{pct === 100 ? `Your Sidekick is ready, ${state.profile.preferredName}.` : `Nearly there, ${state.profile.preferredName}.`}</h1>
             <p className="lead">{todo.length ? `${todo.length} thing${todo.length > 1 ? 's' : ''} left to make it complete.` : 'Everything essential is in place. We\'ll remind you when something needs a review.'}</p>
           </div>
         </section>
@@ -236,13 +248,13 @@ function Done({ goStep, openModal }) {
         )}
 
         <section className="card">
-          <h3>Your Life File</h3>
+          <h3>Your Sidekick</h3>
           <ul className="summary-list">
             {rows.map((r) => {
               const S = STAGES[r.stage];
               return (
                 <li key={r.stage}>
-                  <span className="ws-icon"><S.icon size={17} /></span>
+                  <ShapeTile name={S.shape} color={S.color} size={38} />
                   <div className="grow"><strong>{S.label}</strong><small className="muted">{r.text}</small></div>
                   <button className="btn btn-ghost sm" onClick={() => goStep(r.step)}><Pencil size={14} /> {r.stage === 5 ? 'Open' : 'Edit'}</button>
                 </li>
@@ -252,10 +264,10 @@ function Done({ goStep, openModal }) {
         </section>
 
         <section className="card ai-card">
-          <div className="ai-icon"><Sparkles size={20} /></div>
+          <ShapeTile name="burst" color="bonbon" size={48} />
           <div>
             <h3>Got a new letter?</h3>
-            <p className="muted">Paste it in. Life File explains it in plain English, finds the dates and adds it for you to check.</p>
+            <p className="muted">Paste it in. Sidekick explains it in plain English, finds the dates and adds it for you to check.</p>
             <button className="btn btn-primary" onClick={() => openModal('reader')}>Read a document</button>
           </div>
         </section>
@@ -270,7 +282,7 @@ function Done({ goStep, openModal }) {
           </ul>
         </section>
 
-        <p className="boundary"><CheckCircle2 size={14} /> Life File gives the people you trust organised information. It doesn't transfer money, grant bank access, replace a will or give anyone legal authority to act for you.</p>
+        <p className="boundary">Sidekick gives the people you trust organised information. It doesn't transfer money, grant bank access, replace a will or give anyone legal authority to act for you.</p>
       </main>
     </div>
   );

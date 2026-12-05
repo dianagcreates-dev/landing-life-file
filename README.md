@@ -1,4 +1,4 @@
-# Sidekick · Life File
+# Sidekick
 
 A private life vault for international students living abroad, with access the student controls.
 Students organise the practical side of their life (bank, insurance, rental, university, work), choose exactly what each trusted person can see, and prepare an emergency plan so those people know where to begin.
@@ -20,9 +20,9 @@ There's no dashboard. The app is a guided journey: one thing per screen, a progr
 
 | Step | What the student does |
 | --- | --- |
-| Welcome | Sees what Life File is, the 6 steps, and the core principle |
+| Welcome | Sees what Sidekick is and how it works in 6 steps |
 | 1. About you | Basic profile. No passport or ID numbers, only where those documents are kept |
-| 2. Your Life File | One section per screen: money, health, home, studies, work. Add, edit, "still correct" review, missing details flagged, tips for missing essentials, **Add from a document** (AI) |
+| 2. Your essentials | One section per screen: money, health, home, studies, work. Add, edit, "still correct" review, missing details flagged, tips for missing essentials, **Add from a document** (AI) |
 | 3. Your people | Invite someone (with a preview of the invitation email), mark accepted (demo), remove |
 | 4. Who sees what | One person per screen: **Now / In an emergency / Never** for each section, plus downloads and an end date. A live preview shows what they'll see, and nothing changes until you confirm |
 | 5. Emergency plan | Steps generated from the records, with gaps linking back to the right section. Call order, your own instructions, and an optional check-in that never shares records |
@@ -54,7 +54,7 @@ React 19 + Vite, `lucide-react` icons, `@anthropic-ai/sdk`. There's no backend: 
 
 ## Boundaries (by design)
 
-Life File provides organised information only. It doesn't store passwords or PINs, transfer money, grant bank access, replace a will, or give anyone legal authority. A missed check-in never unlocks records.
+Sidekick provides organised information only. It doesn't store passwords or PINs, transfer money, grant bank access, replace a will, or give anyone legal authority. A missed check-in never unlocks records.
 
 ## Brand
 

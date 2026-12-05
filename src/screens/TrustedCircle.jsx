@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { UserPlus, UserX, MailCheck, MapPin, ShieldCheck, Lightbulb } from 'lucide-react';
+import { UserX, MailCheck, MapPin } from 'lucide-react';
+import { Shape } from '../Shapes.jsx';
 import { useStore } from '../store.jsx';
 import { LEVELS } from '../data.js';
 import { Modal, Field, Avatar, Chip, Empty } from '../ui.jsx';
@@ -12,11 +13,11 @@ export function CircleStep() {
   return (
     <>
       {!hasLocal && (
-        <div className="tip"><Lightbulb size={18} /><div className="grow"><strong>Add someone who lives near you</strong><small className="muted">Family far away can't be there in person. A local friend can.</small></div></div>
+        <div className="tip"><Shape name="sparkle" color="tango" size={22} /><div className="grow"><strong>Add someone who lives near you</strong><small className="muted">Family far away can't be there in person. A local friend can.</small></div></div>
       )}
 
       {state.contacts.length === 0 ? (
-        <Empty icon={UserPlus} title="No one in your circle yet">Start with one person who could help if something happened.</Empty>
+        <Empty shape="cloud" title="No one in your circle yet">Start with one person who could help if something happened.</Empty>
       ) : (
         <div className="record-list">
           {state.contacts.map((c) => (
@@ -30,7 +31,7 @@ export function CircleStep() {
                 {c.status === 'invited' ? <Chip tone="warn">Invitation sent</Chip> : <Chip tone="ok">Accepted</Chip>}
               </div>
               <div className="contact-meta">
-                <span><ShieldCheck size={14} /> {LEVELS[c.level].name}</span>
+                <span><Shape name="checker" color="inky" size={13} /> {LEVELS[c.level].name}</span>
                 <span><MapPin size={14} /> {c.location}{c.local && ' · nearby'}</span>
               </div>
               <div className="contact-actions">
@@ -44,7 +45,7 @@ export function CircleStep() {
       )}
 
       <div className="add-row">
-        <button className="btn btn-soft" onClick={() => setInviting(true)}><UserPlus size={16} /> Invite someone</button>
+        <button className="btn btn-soft" onClick={() => setInviting(true)}><Shape name="cloud" color="inky" size={18} /> Invite someone</button>
       </div>
 
       {inviting && <InviteModal onClose={() => setInviting(false)} />}
@@ -102,7 +103,7 @@ function InviteModal({ onClose }) {
         </>
       ) : (
         <div className="email-preview">
-          <p className="muted small">To: {c.email}<br />Subject: {me} added you to their Life File</p>
+          <p className="muted small">To: {c.email}<br />Subject: {me} added you to their Sidekick</p>
           <hr />
           <p>Hi {first},</p>
           <p>{me} lives abroad and has added you to their trusted circle on Sidekick as <strong>{LEVELS[c.level].name}</strong>. If something unexpected happens, you'll know where to begin.</p>

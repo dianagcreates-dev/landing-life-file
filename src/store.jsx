@@ -21,7 +21,7 @@ function reducer(state, a) {
       return {
         ...state,
         records: exists ? state.records.map((r) => (r.id === record.id ? record : r)) : [...state.records, record],
-        activity: exists ? state.activity : log(state, `You added "${record.title}" to your Life File${record.source === 'ai' ? ' from a document' : ''}.`),
+        activity: exists ? state.activity : log(state, `You added "${record.title}" to your Sidekick${record.source === 'ai' ? ' from a document' : ''}.`),
       };
     }
     case 'deleteRecord':
@@ -73,7 +73,7 @@ function reducer(state, a) {
         ...state,
         contacts: state.contacts.map((x) => (x.id === a.id ? { ...x, lastViewed: Date.now() } : x)),
         activity: log(state, a.emergency
-          ? `${c.name} opened your Life File during a verified emergency (demo).`
+          ? `${c.name} opened your Sidekick during a verified emergency (demo).`
           : `${c.name} viewed what you shared with them.`),
       };
     }
@@ -131,7 +131,7 @@ export function recordStatus(r) {
 const FIELD_NAMES = { provider: 'provider', phone: 'phone number', docLocation: 'where the document is kept' };
 export const fieldName = (f) => FIELD_NAMES[f] || f;
 
-// The essentials that make a Life File useful in a crisis.
+// The essentials that make Sidekick useful in a crisis.
 export function essentials(state) {
   const has = (kind, check = () => true) => state.records.some((r) => r.kind === kind && check(r));
   const active = state.contacts.filter((c) => c.status === 'active');
@@ -190,7 +190,7 @@ export function planSteps(state) {
   const h = find('health-insurance');
   steps.push(h
     ? { id: 'health', section: 'health', title: `Call the insurer's assistance line: ${h.provider}`, detail: `${h.phone || 'phone missing'} · ${h.reference}`, ok: !!h.phone }
-    : { id: 'health', section: 'health', title: 'Health insurance', detail: 'No health insurance in your Life File yet.', ok: false });
+    : { id: 'health', section: 'health', title: 'Health insurance', detail: 'No health insurance in your Sidekick yet.', ok: false });
   const u = find('enrolment');
   if (u) steps.push({ id: 'study', section: 'study', title: 'Tell the university', detail: `${u.contactPerson || u.provider} · ${u.phone}`, ok: !!u.phone });
   const j = find('job');
