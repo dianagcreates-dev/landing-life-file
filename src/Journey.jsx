@@ -111,7 +111,6 @@ function TopBar({ stage, steps, goStep, openModal }) {
       <div className="topbar-inner">
         <button className="brand plain" onClick={() => goStep('welcome')} title="Back to the start">
           <img className="logo-img" src={BRAND + 'sidekick-logo-dark.svg'} alt="Sidekick" />
-          <span className="life-file-tag">Life File</span>
         </button>
         <ol className="stepper" aria-label="Progress">
           {STAGES.map((s, i) => (
@@ -162,7 +161,7 @@ function Welcome({ onStart, openModal }) {
   return (
     <div className="welcome">
       <div className="welcome-top">
-        <span className="brand"><img className="logo-img" src={BRAND + 'sidekick-logo-dark.svg'} alt="Sidekick" /><span className="life-file-tag">Life File</span></span>
+        <span className="brand"><img className="logo-img" src={BRAND + 'sidekick-logo-dark.svg'} alt="Sidekick" /></span>
         <Menu openModal={openModal} onReset={() => { if (confirm('Reset the demo to Ayesha\'s starting point?')) dispatch({ type: 'reset' }); }} />
       </div>
       <div className="welcome-inner">

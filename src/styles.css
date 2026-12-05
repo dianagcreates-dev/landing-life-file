@@ -102,7 +102,7 @@ small { display: block; font-size: 13px; line-height: 1.4; }
 .more .perm-extra { border-top: 0; padding-top: 14px; }
 
 /* welcome */
-.welcome { min-height: calc(100vh - 34px); background: radial-gradient(1200px 600px at 80% -10%, #1E3FA8 0%, var(--navy) 55%); color: #EEF1FA; }
+.welcome { min-height: 100vh; background: radial-gradient(1200px 600px at 80% -10%, #1E3FA8 0%, var(--navy) 55%); color: #EEF1FA; }
 .welcome-top { max-width: 1080px; margin: 0 auto; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; }
 .welcome-top .brand-mark { background: var(--mint); color: var(--navy); }
 .welcome-top .icon-btn { color: #b9ccc5; }

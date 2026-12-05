@@ -17,7 +17,6 @@ export default function App() {
 
   return (
     <>
-      <div className="demo-banner">Prototype with fictional data. Don't enter real passports, bank or medical details.</div>
       <Journey openModal={setModal} />
       {modal === 'reader' && <DocumentReader onClose={() => setModal(null)} go={go} />}
       {modal === 'settings' && <SettingsModal onClose={() => setModal(null)} />}
