@@ -563,3 +563,41 @@ h1 { font-weight: 600; }
 [data-theme="dark"] .cv-records a { color: var(--zesty); }
 [data-theme="dark"] .field.is-missing input { background: rgba(230,62,24,.1); border-color: rgba(230,62,24,.45); }
 [data-theme="dark"] .link-btn, [data-theme="dark"] .inline-link { color: var(--zesty); }
+
+/* ---------- welcome v4 ---------- */
+/* body copy on two lines at desktop widths */
+.welcome-hero { max-width: 1120px; }
+.welcome-hero .welcome-lead { max-width: 1060px; font-size: 18.5px; text-wrap: balance; }
+
+/* bigger main CTA */
+.cta-btn { padding: 16px 30px 16px 36px; font-size: 20px; box-shadow: 0 10px 28px rgba(16,43,132,.18); }
+.cta-btn > svg { width: 44px; height: 44px; margin-left: 14px; }
+
+/* step cards: inky text in light mode; white cards with inky text in dark mode */
+.stage-card, .stage-card strong, .stage-card .stage-shape { color: #102B84; }
+.stage-card small { color: #102B84; opacity: .78; }
+[data-theme="dark"] .stage-card { background: #FFFFFF; border-color: #FFFFFF; }
+
+/* icons turn slowly */
+.marquee .stage-shape { animation: turn 14s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .marquee .stage-shape { animation: none; } }
+
+/* Sign up / Log in */
+.btn-auth { cursor: pointer; font: inherit; font-weight: 700; font-size: 14px; padding: 8px 18px; border-radius: 100px; background: var(--zesty); color: #102B84; border: 2px solid var(--zesty); transition: background .2s, color .2s, transform .1s; white-space: nowrap; }
+.btn-auth:hover { background: #E4EE4F; border-color: #E4EE4F; }
+.btn-auth.outline { background: transparent; color: var(--zesty); }
+.btn-auth.outline:hover { background: rgba(216,228,43,.12); color: #E4EE4F; }
+.btn-auth:active { transform: scale(.96); }
+.btn-auth:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.menu { gap: 10px; }
+
+/* logo 10% larger */
+.logo-img { height: 42px; }
+
+@media (max-width: 720px) {
+  .menu { display: flex; }
+  .theme-toggle { display: none; }
+  .btn-auth { padding: 6px 12px; font-size: 13px; }
+  .cta-btn { font-size: 18px; padding: 14px 24px 14px 30px; }
+}

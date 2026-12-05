@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Settings, Pencil, Circle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Pencil, Circle } from 'lucide-react';
 import { Shape, ShapeTile } from './Shapes.jsx';
 import { useStore, essentials, completion, recordStatus, planSteps, timeAgo } from './store.jsx';
 import { CATEGORIES, SHAREABLE } from './data.js';
@@ -65,7 +65,7 @@ export default function Journey({ openModal }) {
   const prev = steps[index - 1];
   const nextLabel = !next ? '' : next.id === 'done' ? 'Finish' : next.stage !== step.stage ? `Next: ${STAGES[next.stage].label}` : 'Next';
 
-  if (step.id === 'welcome') return <Welcome onStart={() => goStep(steps[1].id)} openModal={openModal} />;
+  if (step.id === 'welcome') return <Welcome onStart={() => goStep(steps[1].id)} goStep={goStep} />;
   if (step.id === 'done') return <Done goStep={goStep} openModal={openModal} />;
 
   return (
@@ -124,18 +124,21 @@ function TopBar({ stage, steps, goStep, openModal }) {
             </li>
           ))}
         </ol>
-        <Menu openModal={openModal} />
+        <Menu goStep={goStep} />
       </div>
       <div className="progress"><span style={{ width: `${Math.min(100, ((stage + 1) / STAGES.length) * 100)}%` }} /></div>
     </header>
   );
 }
 
-function Menu({ openModal }) {
+// Sign up starts the journey; Log in opens the summary, as a returning user would see it.
+// The prototype has no real accounts.
+function Menu({ goStep }) {
   return (
     <div className="menu">
-      <button className="icon-btn" onClick={() => openModal('settings')} title="Settings" aria-label="Settings"><Settings size={18} /></button>
       <ThemeToggle />
+      <button className="btn-auth outline" onClick={() => goStep('done')}>Log in</button>
+      <button className="btn-auth" onClick={() => goStep('profile')}>Sign up</button>
     </div>
   );
 }
@@ -158,7 +161,7 @@ function PreviewStep() {
   );
 }
 
-function Welcome({ onStart, openModal }) {
+function Welcome({ onStart, goStep }) {
   // The row is drawn twice so the slide can loop without a gap.
   const loop = [...STAGES.map((s, i) => ({ ...s, n: i + 1 })), ...STAGES.map((s, i) => ({ ...s, n: i + 1, copy: true }))];
   return (
@@ -167,7 +170,7 @@ function Welcome({ onStart, openModal }) {
         <div className="topbar-inner">
           <span className="brand"><img className="logo-img" src={BRAND + 'sidekick-logo-dark.svg'} alt="Sidekick" /></span>
           <span className="grow" />
-          <Menu openModal={openModal} />
+          <Menu goStep={goStep} />
         </div>
       </header>
 
@@ -183,7 +186,7 @@ function Welcome({ onStart, openModal }) {
           {loop.map((s) => (
             <li key={s.label + (s.copy ? '-copy' : '')} className="stage-card" aria-hidden={s.copy ? true : undefined}>
               <Shape name={s.shape} color={s.color} size={64} className="stage-shape" />
-              <div><strong>{s.n}. {s.label}</strong><small>{s.blurb}</small></div>
+              <div><strong>{s.label}</strong><small>{s.blurb}</small></div>
             </li>
           ))}
         </ol>
@@ -288,6 +291,7 @@ function Done({ goStep, openModal }) {
         </section>
 
         <p className="boundary">Sidekick gives the people you trust organised information. It doesn't transfer money, grant bank access, replace a will or give anyone legal authority to act for you.</p>
+        <p className="boundary"><button className="inline-link" onClick={() => openModal('settings')}>Demo settings</button>: Claude API key and reset demo</p>
       </main>
     </div>
   );
