@@ -132,8 +132,7 @@ export function ProfileForm() {
       <div className="profile-photo">
         <AvatarPicker name={p.legalName} photo={p.photo} size={84} onChange={(photo) => dispatch({ type: 'profile', values: { photo } })} />
         <div>
-          <strong>Your picture</strong>
-          <small className="muted">Helps the people you trust recognise it's you. Optional.</small>
+          <strong>Displayed picture</strong>
           {p.photo && <button className="inline-link" onClick={() => dispatch({ type: 'profile', values: { photo: '' } })}>Remove picture</button>}
         </div>
       </div>
