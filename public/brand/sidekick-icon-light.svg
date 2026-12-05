@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Sidekick"><rect width="400" height="400" rx="96" fill="#FCF7EC"/><g transform="translate(46 42) scale(0.97)">
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M238 40 L250 12" stroke="#E63E18" stroke-width="15"/>
+    <path d="M260 64 L286 48" stroke="#E63E18" stroke-width="15"/>
+    <path d="M236 112 C230 72 194 50 152 50 C104 50 74 80 76 114 C78 148 112 158 160 164 C212 170 244 194 240 232 C236 268 200 284 154 284 C126 284 106 279 94 272" stroke="#102B84" stroke-width="58"/>
+  </g>
+  <ellipse cx="135" cy="47" rx="7.5" ry="10.5" fill="#FCF7EC"/>
+  <ellipse cx="165" cy="45" rx="7.5" ry="10.5" fill="#FCF7EC"/>
+  <path d="M141 63 Q151 71 160 62" stroke="#FCF7EC" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+  <g transform="translate(112 248) rotate(-17)">
+    <rect x="-60" y="-38" width="120" height="76" rx="17" fill="#F9B0D8" stroke="#102B84" stroke-width="8"/>
+    <path d="M-32 -9 H32 M-32 13 H16" stroke="#102B84" stroke-width="8.5" stroke-linecap="round"/>
+  </g>
+  <path d="M40 164 C44 186 50 192 72 196 C50 200 44 206 40 228 C36 206 30 200 8 196 C30 192 36 186 40 164 Z" fill="#E63E18"/></g></svg>

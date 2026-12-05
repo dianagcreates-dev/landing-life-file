@@ -8,6 +8,9 @@ import { CircleStep } from './screens/TrustedCircle.jsx';
 import { AccessBuilder } from './screens/Permissions.jsx';
 import { PlanStep } from './screens/EmergencyPlan.jsx';
 import ContactView from './screens/ContactView.jsx';
+import '@fontsource/fredoka/600.css';
+
+const BRAND = import.meta.env.BASE_URL + 'brand/';
 
 const STAGES = [
   { label: 'About you', icon: User, blurb: 'The basics: where you live, study and work.' },
@@ -107,8 +110,8 @@ function TopBar({ stage, steps, goStep, openModal }) {
     <header className="topbar">
       <div className="topbar-inner">
         <button className="brand plain" onClick={() => goStep('welcome')} title="Back to the start">
-          <span className="brand-mark">L</span>
-          <span className="brand-name">LANDING <em>Life File</em></span>
+          <img className="logo-img" src={BRAND + 'sidekick-logo-light.svg'} alt="Sidekick" />
+          <span className="life-file-tag">Life File</span>
         </button>
         <ol className="stepper" aria-label="Progress">
           {STAGES.map((s, i) => (
@@ -159,7 +162,7 @@ function Welcome({ onStart, openModal }) {
   return (
     <div className="welcome">
       <div className="welcome-top">
-        <span className="brand"><span className="brand-mark">L</span><span className="brand-name light">LANDING <em>Life File</em></span></span>
+        <span className="brand"><img className="logo-img" src={BRAND + 'sidekick-logo-dark.svg'} alt="Sidekick" /><span className="life-file-tag">Life File</span></span>
         <Menu openModal={openModal} onReset={() => { if (confirm('Reset the demo to Ayesha\'s starting point?')) dispatch({ type: 'reset' }); }} />
       </div>
       <div className="welcome-inner">

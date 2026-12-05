@@ -105,7 +105,7 @@ function InviteModal({ onClose }) {
           <p className="muted small">To: {c.email}<br />Subject: {me} added you to their Life File</p>
           <hr />
           <p>Hi {first},</p>
-          <p>{me} lives abroad and has added you to their trusted circle on LANDING as <strong>{LEVELS[c.level].name}</strong>. If something unexpected happens, you'll know where to begin.</p>
+          <p>{me} lives abroad and has added you to their trusted circle on Sidekick as <strong>{LEVELS[c.level].name}</strong>. If something unexpected happens, you'll know where to begin.</p>
           <p>After you confirm your identity, you'll see only the information {me} chose to share with you. Some details unlock only in a verified emergency. {me} can see when you look, and can change or end your access at any time.</p>
           <p className="legal">This gives you information, not ownership of {me}'s records or legal authority to act for them.</p>
           <span className="btn btn-primary fake">Accept and verify my identity</span>

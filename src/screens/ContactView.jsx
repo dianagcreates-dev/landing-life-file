@@ -41,9 +41,9 @@ export default function ContactView({ contactId, onExit, onSwitch, embedded }) {
 
       <div className="contact-page">
         <header className="cv-head">
-          <span className="brand-mark">L</span>
+          <img src={import.meta.env.BASE_URL + 'brand/sidekick-icon.svg'} alt="" width="52" height="52" />
           <div>
-            <p className="eyebrow">LANDING · Life File</p>
+            <p className="eyebrow">Sidekick · Life File</p>
             <h1>{state.profile.legalName}</h1>
             <p className="muted">Shared with you, {contact.name}, as {contact.relationship.toLowerCase()} · {LEVELS[contact.level].name}</p>
           </div>
