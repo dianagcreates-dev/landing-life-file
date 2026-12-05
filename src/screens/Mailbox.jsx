@@ -32,7 +32,7 @@ export function MailboxStep({ openModal }) {
       setPhase('review');
     } catch (e) {
       setError(e.message === 'NO_KEY'
-        ? 'Reading your own photos needs a Claude API key (Demo settings). The two sample letters work without one.'
+        ? 'In this prototype, Sidekick can read the saved letters above. Reading your own photos comes with the full version.'
         : e.message === 'REFUSED' ? 'This photo couldn\'t be read. Try another one.' : `Something went wrong: ${e.message}`);
       setPhase('error');
     }
@@ -91,7 +91,7 @@ export function MailboxStep({ openModal }) {
             ))}
           </div>
           {phase === 'error' && (
-            <p className="warn-text">{error} {error.includes('API key') && <button className="inline-link" onClick={() => openModal('settings')}>Open settings</button>}</p>
+            <p className="warn-text">{error}</p>
           )}
         </section>
       ) : phase === 'reading' ? (

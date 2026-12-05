@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useReducer } from 'react';
 import { seedState, REQUIRED, LEVELS } from './data.js';
 
-const KEY = 'sidekick-demo-v2'; // v2: Diana Garcia demo data
+const KEY = 'sidekick-demo-v3'; // v3: demo people have photos
 const Ctx = createContext(null);
 const uid = () => Math.random().toString(36).slice(2, 9);
 

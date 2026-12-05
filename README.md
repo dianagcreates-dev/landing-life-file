@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints (usually http://localhost:5173). Data is saved in your browser. **Reset demo** (in Settings, at the bottom of the sidebar) restores the demo's starting point.
+Open the URL Vite prints (usually http://localhost:5173). Data is saved in your browser. To start the demo again, clear this site's data in the browser (DevTools → Application → Local storage).
 
 ## What's in it
 
@@ -38,8 +38,8 @@ Inside the app the header shows **Log out** instead of Sign up / Log in. There a
 
 **Add from a document (pasted text).** Paste a letter, email or contract. Claude explains it in plain English, finds the dates and actions, fills in a record and shortens bank numbers to the last 4 digits.
 
-- **Demo mode (default):** the sample letters (two photos in the mailbox, three texts in the document reader) have prepared readings and work offline.
-- **Live mode:** add your own Claude API key in **Settings** (bottom of the sidebar). The key stays in your browser's localStorage. Never commit a key. A real launch would call Claude from a server.
+- **In the prototype:** the sample letters (two photos in the mailbox, three texts in the document reader) have prepared readings and work offline. There's no settings screen, so the prototype doesn't read your own letters.
+- **Live reading (in the code):** `readLetter` and `readDocument` call Claude when they're given an API key. A real launch would make that call from a server, so users never handle keys. Never commit a key.
 
 The model is `claude-opus-5-5`, with structured JSON output. The code is in [src/ai.js](src/ai.js). The sample letter photos are rendered by `node scripts/build-samples.mjs` (needs Chrome).
 
@@ -73,3 +73,7 @@ The logo files are in `public/brand/` (SVG and PNG, dark and light, plus an app 
 | Tango | `#E63E18` | Labels, warnings, missing details |
 | Bonbon | `#F9B0D8` | "New" badges, the AI document reader |
 | Background | `#FFFFFF` | Page background (white) |
+
+## Photo credits
+
+The demo people's pictures are free photos from [Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license): `public/people/diana.jpg` (photo-1544725176-7c40e5a71c5e), `farah.jpg` (photo-1566616213894-2d4e1baee5d8) and `jonas.jpg` (photo-1500648767791-00dcc994a43e). Anyone without a picture gets a neutral default icon.

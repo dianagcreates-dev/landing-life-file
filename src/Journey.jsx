@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Pencil, Circle, LogOut, UserRound, LayoutList, Settings } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, Pencil, Circle, LogOut, UserRound, LayoutList } from 'lucide-react';
 import { Shape, ShapeTile } from './Shapes.jsx';
 import { useStore, essentials, completion, recordStatus, planSteps, timeAgo } from './store.jsx';
 import { CATEGORIES, SHAREABLE } from './data.js';
@@ -153,7 +153,7 @@ function Sidebar({ steps, current, goStep, openModal }) {
           return (
             <li key={s.label} className={(isNow ? 'now' : '') + (stage !== undefined && i < stage ? ' done' : '')}>
               <button className="side-item" onClick={() => goStep(own[0].id)} aria-current={isNow ? 'step' : undefined}>
-                <Shape name={s.shape} color={s.color} size={22} className="side-shape" />
+                <Shape name={s.shape} color={s.color} size={30} className="side-shape" />
                 <span className="grow">{s.label}</span>
                 {i === 1 && openTodos > 0 && <span className="side-count" title={`${openTodos} open to-dos`}>{openTodos}</span>}
                 {stage !== undefined && i < stage && <Check size={15} className="side-check" />}
@@ -174,7 +174,6 @@ function Sidebar({ steps, current, goStep, openModal }) {
       <div className="side-extra">
         <button className={'side-item' + (current.id === 'done' ? ' on' : '')} onClick={() => goStep('done')}><LayoutList size={18} /> <span className="grow">Summary</span></button>
         <button className={'side-item' + (current.id === 'profile' ? ' on' : '')} onClick={() => goStep('profile')}><UserRound size={18} /> <span className="grow">About you</span></button>
-        <button className="side-item" onClick={() => openModal('settings')}><Settings size={18} /> <span className="grow">Settings</span></button>
       </div>
       <div className="side-progress">
         <span>{completion(state)}% ready</span>
@@ -222,34 +221,9 @@ function PreviewStep() {
   );
 }
 
-// Cards near the left and right edges fade out as a whole (no gradient across a card).
-function useEdgeFade() {
-  const ref = useRef(null);
-  useEffect(() => {
-    let raf;
-    const tick = () => {
-      const box = ref.current;
-      if (box) {
-        const { left, right } = box.getBoundingClientRect();
-        for (const card of box.querySelectorAll('.stage-card')) {
-          const r = card.getBoundingClientRect();
-          const centre = r.left + r.width / 2;
-          const d = Math.min(centre - left, right - centre);
-          card.style.opacity = Math.max(0, Math.min(1, d / (r.width * 0.9))).toFixed(3);
-        }
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-  return ref;
-}
-
 function Welcome({ goStep }) {
   // The row is drawn twice so the slide can loop without a gap.
   const loop = [...STAGES, ...STAGES.map((s) => ({ ...s, copy: true }))];
-  const marquee = useEdgeFade();
   return (
     <div className="journey">
       <Header goStep={goStep} variant="welcome" />
@@ -261,7 +235,7 @@ function Welcome({ goStep }) {
         </section>
       </main>
 
-      <section className="marquee" ref={marquee} aria-label="What Sidekick does">
+      <section className="marquee" aria-label="What Sidekick does">
         <ol className="marquee-track">
           {loop.map((s) => (
             <li key={s.label + (s.copy ? '-copy' : '')} className="stage-card" aria-hidden={s.copy ? true : undefined}>

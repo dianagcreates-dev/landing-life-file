@@ -29,7 +29,7 @@ export default function DocumentReader({ onClose, go }) {
       setPhase('result');
     } catch (e) {
       setError(e.message === 'NO_KEY'
-        ? 'Reading your own text needs a Claude API key (Settings). The three sample letters work without one.'
+        ? 'In this prototype, Sidekick can read the three sample letters. Reading your own text comes with the full version.'
         : e.message === 'REFUSED' ? 'This document could not be read. Try another one, or add the record by hand.'
           : `Something went wrong: ${e.message}. You can still add the record by hand.`);
       setPhase('error');
@@ -78,7 +78,7 @@ export default function DocumentReader({ onClose, go }) {
           <Field label="Or paste the text">
             <textarea className="doc-input" rows={11} value={text} onChange={onType} placeholder="Paste the letter here…" />
           </Field>
-          {phase === 'error' && <p className="hint-box warn">{error}{error.includes('Settings') && <> <button className="inline-link" onClick={() => go('settings')}>Open Settings</button></>}</p>}
+          {phase === 'error' && <p className="hint-box warn">{error}</p>}
         </>
       )}
 

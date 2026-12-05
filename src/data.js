@@ -66,6 +66,7 @@ export function seedState() {
     version: 1,
     step: 'welcome',
     profile: {
+      photo: 'people/diana.jpg', // Unsplash photo-1544725176-7c40e5a71c5e (Unsplash License)
       legalName: 'Diana Garcia',
       preferredName: 'Diana',
       address: 'Lindenstraße 14, 10969 Berlin',
@@ -86,8 +87,8 @@ export function seedState() {
       { id: 'r7', category: 'study', kind: 'residence', title: 'Residence permit (student)', provider: 'Berlin Immigration Office', reference: 'Permit valid until (see card)', phone: '+49 30 5550 9000', contactPerson: '', email: '', docLocation: 'Passport, kept in the locked drawer', reviewDate: iso(120), notes: 'Book the renewal appointment 3 months before expiry.', source: 'manual' },
     ],
     contacts: [
-      { id: 'c1', name: 'Farah Malik', relationship: 'Mother', email: 'farah.malik@example.com', phone: '+92 300 555 0192', location: 'Karachi, Pakistan', local: false, level: 1, status: 'active', invitedAt: now - 20 * day, lastViewed: now - 6 * day, perms: { ...LEVELS[1].perms, home: 'emergency', study: 'emergency', wishes: 'emergency' }, canDownload: false, expires: '' },
-      { id: 'c2', name: 'Jonas Weber', relationship: 'Friend in Berlin', email: 'jonas.weber@example.com', phone: '+49 176 5550 2286', location: 'Berlin', local: true, level: 1, status: 'invited', invitedAt: now - 1 * day, lastViewed: null, perms: { ...LEVELS[1].perms, home: 'now' }, canDownload: false, expires: iso(180) },
+      { id: 'c1', photo: 'people/farah.jpg', name: 'Farah Malik', relationship: 'Mother', email: 'farah.malik@example.com', phone: '+92 300 555 0192', location: 'Karachi, Pakistan', local: false, level: 1, status: 'active', invitedAt: now - 20 * day, lastViewed: now - 6 * day, perms: { ...LEVELS[1].perms, home: 'emergency', study: 'emergency', wishes: 'emergency' }, canDownload: false, expires: '' },
+      { id: 'c2', photo: 'people/jonas.jpg', name: 'Jonas Weber', relationship: 'Friend in Berlin', email: 'jonas.weber@example.com', phone: '+49 176 5550 2286', location: 'Berlin', local: true, level: 1, status: 'invited', invitedAt: now - 1 * day, lastViewed: null, perms: { ...LEVELS[1].perms, home: 'now' }, canDownload: false, expires: iso(180) },
     ],
     plan: {
       callOrder: ['c2', 'c1'],

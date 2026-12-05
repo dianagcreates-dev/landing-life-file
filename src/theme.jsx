@@ -11,7 +11,7 @@ function initial() {
   return 'light';
 }
 
-// Light/dark switch shown next to the settings gear.
+// Light/dark switch in the header.
 export function ThemeToggle() {
   const [theme, setTheme] = useState(initial);
   useEffect(() => {
