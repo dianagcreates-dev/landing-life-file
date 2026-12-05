@@ -7,8 +7,38 @@
     <link rel="icon" type="image/svg+xml" href="./brand/sidekick-icon.svg" />
     <title>Sidekick</title>
     <script>try { if (localStorage.getItem('sidekick-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+    <style>
+      /* Loading screen: shown until the app is ready (removed in src/main.jsx). */
+      #splash { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; background: #FFFFFF; transition: opacity .45s ease, visibility .45s; }
+      [data-theme="dark"] #splash { background: #0A1640; }
+      #splash.hide { opacity: 0; visibility: hidden; }
+      #splash .row { display: flex; gap: 18px; }
+      #splash svg { width: 54px; height: 54px; animation: sk-hop 1.4s cubic-bezier(.45,0,.3,1) infinite; }
+      #splash svg:nth-child(2) { animation-delay: .14s; }
+      #splash svg:nth-child(3) { animation-delay: .28s; }
+      #splash svg:nth-child(4) { animation-delay: .42s; }
+      #splash .ink { color: #102B84; }
+      [data-theme="dark"] #splash .ink { color: #FFFFFF; }
+      #splash img { height: 40px; opacity: .95; }
+      [data-theme="dark"] #splash img { content: url(./brand/sidekick-logo-dark.svg); }
+      @keyframes sk-hop {
+        0%, 60%, 100% { transform: translateY(0) rotate(0) scale(1); }
+        25% { transform: translateY(-22px) rotate(90deg) scale(1.08); }
+        45% { transform: translateY(0) rotate(180deg) scale(.94); }
+      }
+      @media (prefers-reduced-motion: reduce) { #splash svg { animation: sk-pulse 1.6s ease-in-out infinite; } @keyframes sk-pulse { 50% { opacity: .45; } } }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="Loading Sidekick">
+      <div class="row" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><path fill="#E63E18" d="M20 96 V44 A30 30 0 0 1 80 44 V96 Z" /></svg>
+        <svg viewBox="0 0 100 100"><g fill="#D8E42B"><circle cx="50" cy="27" r="23" /><circle cx="73" cy="50" r="23" /><circle cx="50" cy="73" r="23" /><circle cx="27" cy="50" r="23" /><circle cx="50" cy="50" r="24" /></g></svg>
+        <svg viewBox="0 0 100 100"><g fill="#F9B0D8"><circle cx="28" cy="50" r="24" /><circle cx="50" cy="50" r="28" /><circle cx="72" cy="50" r="24" /></g></svg>
+        <svg viewBox="0 0 100 100" class="ink"><path fill="currentColor" d="M50 3 C54 38 62 46 97 50 C62 54 54 62 50 97 C46 62 38 54 3 50 C38 46 46 38 50 3Z" /></svg>
+      </div>
+      <img src="./brand/sidekick-logo-light.svg" alt="Sidekick" />
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
