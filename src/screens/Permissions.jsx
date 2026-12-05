@@ -1,46 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Eye, Lock, Unlock, ShieldAlert, Check } from 'lucide-react';
 import { useStore, canSee } from '../store.jsx';
 import { SHAREABLE, LEVELS } from '../data.js';
-import { AccessPicker, Avatar, Switch, Field, Chip, Empty } from '../ui.jsx';
+import { AccessPicker, Switch, Field, Chip } from '../ui.jsx';
 
-export default function Permissions({ go, param }) {
-  const { state } = useStore();
-  const [id, setId] = useState(param || state.contacts[0]?.id);
-  const contact = state.contacts.find((c) => c.id === id);
-
-  if (!contact) {
-    return (
-      <div className="page">
-        <Empty icon={Lock} title="No trusted contacts yet">Invite someone in Trusted Circle first, then choose what they can see here.</Empty>
-      </div>
-    );
-  }
-
-  return (
-    <div className="page">
-      <header className="page-head">
-        <div>
-          <p className="eyebrow">Who sees what</p>
-          <h1>Choose exactly what each person can see</h1>
-          <p className="lead">Nothing changes until you confirm. The preview shows exactly what they'll see.</p>
-        </div>
-      </header>
-
-      <div className="person-tabs">
-        {state.contacts.map((c) => (
-          <button key={c.id} className={'person-tab' + (c.id === id ? ' on' : '')} onClick={() => setId(c.id)}>
-            <Avatar name={c.name} size={28} /> {c.name}
-          </button>
-        ))}
-      </div>
-
-      <Builder key={contact.id} contact={contact} go={go} />
-    </div>
-  );
-}
-
-function Builder({ contact, go }) {
+// What one trusted contact can see. Changes are a draft until confirmed.
+export function AccessBuilder({ contact, onDirty }) {
   const { state, dispatch } = useStore();
   const initial = { level: contact.level, perms: contact.perms, canDownload: contact.canDownload, expires: contact.expires || '' };
   const [draft, setDraft] = useState(initial);
@@ -49,8 +14,11 @@ function Builder({ contact, go }) {
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
   const first = contact.name.split(' ')[0];
 
-  const setPerm = (k, v) => { setSaved(false); setDraft({ ...draft, perms: { ...draft.perms, [k]: v } }); };
-  const applyLevel = (lvl) => { setSaved(false); setDraft({ ...draft, level: lvl, perms: { ...LEVELS[lvl].perms } }); };
+  useEffect(() => { onDirty?.(dirty); }, [dirty]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const change = (next) => { setSaved(false); setDraft(next); };
+  const setPerm = (k, v) => change({ ...draft, perms: { ...draft.perms, [k]: v } });
+  const applyLevel = (lvl) => change({ ...draft, level: lvl, perms: { ...LEVELS[lvl].perms } });
   const confirm = () => { dispatch({ type: 'setAccess', id: contact.id, values: draft }); setSaved(true); };
 
   const preview = useMemo(() => ({ ...contact, ...draft }), [contact, draft]);
@@ -63,11 +31,15 @@ function Builder({ contact, go }) {
       <section className="card">
         <div className="card-head">
           <h3>{first}'s access</h3>
-          <select value={draft.level} onChange={(e) => applyLevel(Number(e.target.value))} aria-label="Start from a level">
-            {Object.entries(LEVELS).map(([k, l]) => <option key={k} value={k}>Start from: {l.short} · {l.name}</option>)}
+          <select value={draft.level} onChange={(e) => applyLevel(Number(e.target.value))} aria-label="Quick start">
+            {Object.entries(LEVELS).map(([k, l]) => <option key={k} value={k}>Quick start: {l.name}</option>)}
           </select>
         </div>
-        <p className="muted small">{LEVELS[draft.level].blurb}</p>
+        <p className="legend">
+          <span><b className="lg lg-now" /> Now: they can see it today</span>
+          <span><b className="lg lg-emergency" /> In an emergency: only once it's verified</span>
+          <span><b className="lg lg-never" /> Never</span>
+        </p>
 
         <ul className="perm-list">
           {SHAREABLE.map((s) => (
@@ -81,27 +53,28 @@ function Builder({ contact, go }) {
           ))}
         </ul>
 
-        <div className="perm-extra">
-          <Switch checked={draft.canDownload} onChange={(v) => { setSaved(false); setDraft({ ...draft, canDownload: v }); }} label="Can download documents (otherwise view only)" />
-          <Field label="Access ends" hint="Leave empty to keep it until you change it.">
-            <input type="date" value={draft.expires} onChange={(e) => { setSaved(false); setDraft({ ...draft, expires: e.target.value }); }} />
-          </Field>
-        </div>
+        <details className="more">
+          <summary>More options: downloads and end date</summary>
+          <div className="perm-extra">
+            <Switch checked={draft.canDownload} onChange={(v) => change({ ...draft, canDownload: v })} label="Can download documents (otherwise view only)" />
+            <Field label="Access ends" hint="Leave empty to keep it until you change it.">
+              <input type="date" value={draft.expires} onChange={(e) => change({ ...draft, expires: e.target.value })} />
+            </Field>
+          </div>
+        </details>
 
         <div className="confirm-bar">
-          {dirty ? <span className="muted small">You have changes {first} can't see yet.</span>
+          {dirty ? <span className="warn-text small">Not saved yet. {first} still sees the old version.</span>
             : saved ? <span className="ok-text small"><Check size={14} /> Saved. {first}'s access is updated.</span>
-              : <span className="muted small">This is {first}'s current access.</span>}
+              : <span className="muted small">This is what {first} can see right now.</span>}
           <span className="grow" />
-          {dirty && <button className="btn btn-ghost" onClick={() => setDraft(initial)}>Undo changes</button>}
-          <button className="btn btn-primary" disabled={!dirty} onClick={confirm}>Confirm access for {first}</button>
+          {dirty && <button className="btn btn-ghost" onClick={() => setDraft(initial)}>Undo</button>}
+          <button className="btn btn-primary" disabled={!dirty} onClick={confirm}>Confirm for {first}</button>
         </div>
       </section>
 
       <aside className="card preview-card">
-        <div className="card-head">
-          <h3><Eye size={17} /> What {first} sees</h3>
-        </div>
+        <h3><Eye size={17} /> What {first} sees</h3>
         <div className="segmented small-seg">
           <button className={'seg' + (!emergency ? ' on' : '')} onClick={() => setSituation('everyday')}>Everyday</button>
           <button className={'seg' + (emergency ? ' on' : '')} onClick={() => setSituation('emergency')}>Verified emergency</button>
@@ -121,7 +94,7 @@ function Builder({ contact, go }) {
           )}
           {hidden.length > 0 && (
             <>
-              <p className="mini-sub">Not visible to {first}</p>
+              <p className="mini-sub">Hidden from {first}</p>
               <ul className="locked">
                 {hidden.map((s) => <li key={s.id}><Lock size={14} /> {s.label}</li>)}
               </ul>
@@ -129,9 +102,6 @@ function Builder({ contact, go }) {
           )}
           <p className="muted small">{draft.canDownload ? 'Can download documents.' : 'View only, no downloads.'}</p>
         </div>
-        <button className="btn btn-soft full" onClick={() => go('view:' + contact.id)} disabled={dirty} title={dirty ? 'Confirm your changes first' : ''}>
-          <Eye size={15} /> Open {first}'s full view
-        </button>
       </aside>
     </div>
   );

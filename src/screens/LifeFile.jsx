@@ -1,51 +1,33 @@
 import { useState } from 'react';
-import { Plus, Pencil, Trash2, Phone, MapPin, Hash, User, Sparkles, Check, FileText } from 'lucide-react';
-import { useStore, recordStatus, fieldName, fmtDate } from '../store.jsx';
+import { Plus, Pencil, Trash2, Phone, MapPin, Hash, User, Sparkles, Check, FileText, Lightbulb } from 'lucide-react';
+import { useStore, recordStatus, fieldName, fmtDate, essentials } from '../store.jsx';
 import { CATEGORIES, KINDS } from '../data.js';
 import { Modal, Field, StatusChip, Chip, Empty } from '../ui.jsx';
 
-export default function LifeFile({ go, param }) {
+// One section of the Life File, shown as its own step in the journey.
+export function CategoryRecords({ cat, openReader }) {
   const { state, dispatch } = useStore();
-  const [cat, setCat] = useState(param || 'profile');
   const [editing, setEditing] = useState(null);
   const records = state.records.filter((r) => r.category === cat);
-  const current = CATEGORIES.find((c) => c.id === cat);
-
-  const count = (id) => state.records.filter((r) => r.category === id);
-  const flag = (id) => count(id).some((r) => recordStatus(r).key !== 'ok');
+  const label = CATEGORIES.find((c) => c.id === cat).label;
+  const tips = essentials(state).filter((e) => !e.done && e.section === cat);
 
   return (
-    <div className="page">
-      <header className="page-head">
-        <div>
-          <p className="eyebrow">My Life File</p>
-          <h1>Your life abroad, organised</h1>
-          <p className="lead">Only you can see this. Sharing happens in <button className="inline-link" onClick={() => go('permissions')}>Who sees what</button>.</p>
+    <>
+      {tips.map((t) => (
+        <div key={t.id} className="tip">
+          <Lightbulb size={18} />
+          <div className="grow"><strong>{t.label}</strong>{t.hint && <small className="muted">{t.hint}</small>}</div>
+          {t.go === 'reader' && <button className="btn btn-soft sm" onClick={openReader}><Sparkles size={14} /> Add from letter</button>}
         </div>
-        <div className="head-actions">
-          <button className="btn btn-soft" onClick={() => go('reader')}><Sparkles size={16} /> From a document</button>
-          {cat !== 'profile' && <button className="btn btn-primary" onClick={() => setEditing({ category: cat, kind: 'other', source: 'manual' })}><Plus size={16} /> Add record</button>}
-        </div>
-      </header>
+      ))}
 
-      <div className="tabs" role="tablist">
-        {CATEGORIES.map((c) => (
-          <button key={c.id} role="tab" aria-selected={cat === c.id} className={'tab' + (cat === c.id ? ' on' : '')} onClick={() => setCat(c.id)}>
-            {c.label}
-            {c.id !== 'profile' && <span className="tab-count">{count(c.id).length}</span>}
-            {flag(c.id) && <span className="dot" aria-label="needs attention" />}
-          </button>
-        ))}
-      </div>
-
-      <p className="muted section-blurb">{current.blurb}</p>
-
-      {cat === 'profile' ? <ProfileForm /> : records.length === 0 ? (
-        <Empty icon={FileText} title={`No ${current.label.toLowerCase()} records yet`}>
+      {records.length === 0 ? (
+        <Empty icon={FileText} title={`No ${label.toLowerCase()} records yet`}>
           Add one by hand, or paste a letter and let Life File fill it in.
         </Empty>
       ) : (
-        <div className="record-grid">
+        <div className="record-list">
           {records.map((r) => {
             const s = recordStatus(r);
             return (
@@ -64,14 +46,13 @@ export default function LifeFile({ go, param }) {
                   {r.contactPerson && <div><User size={14} /><dd>{r.contactPerson}</dd></div>}
                   <div className={!r.docLocation ? 'gap' : ''}><MapPin size={14} /><dd>{r.docLocation || 'Where is the document kept?'}</dd></div>
                 </dl>
-                {r.notes && <p className="note">{r.notes}</p>}
                 <div className="record-actions">
                   <span className="muted small">Review by {fmtDate(r.reviewDate) || '—'}</span>
                   <div>
                     {(s.key === 'review' || s.key === 'overdue') && (
                       <button className="btn btn-ghost sm" onClick={() => dispatch({ type: 'markReviewed', id: r.id })}><Check size={14} /> Still correct</button>
                     )}
-                    <button className="btn btn-ghost sm" onClick={() => setEditing(r)}><Pencil size={14} /> {s.key === 'missing' ? 'Complete' : 'Edit'}</button>
+                    <button className={'btn sm ' + (s.key === 'missing' ? 'btn-primary' : 'btn-ghost')} onClick={() => setEditing(r)}><Pencil size={14} /> {s.key === 'missing' ? 'Complete' : 'Edit'}</button>
                   </div>
                 </div>
               </article>
@@ -80,8 +61,13 @@ export default function LifeFile({ go, param }) {
         </div>
       )}
 
+      <div className="add-row">
+        <button className="btn btn-ghost" onClick={() => setEditing({ category: cat, kind: 'other', source: 'manual' })}><Plus size={16} /> Add by hand</button>
+        <button className="btn btn-soft" onClick={openReader}><Sparkles size={16} /> Add from a document</button>
+      </div>
+
       {editing && <RecordEditor record={editing} onClose={() => setEditing(null)} />}
-    </div>
+    </>
   );
 }
 
@@ -129,14 +115,14 @@ export function RecordEditor({ record, onClose }) {
   );
 }
 
-function ProfileForm() {
+export function ProfileForm() {
   const { state, dispatch } = useStore();
   const p = state.profile;
   const set = (k) => (e) => dispatch({ type: 'profile', values: { [k]: e.target.value } });
   const F = [
-    ['legalName', 'Legal name'], ['preferredName', 'Preferred name'],
+    ['legalName', 'Legal name'], ['preferredName', 'What should we call you?'],
     ['address', 'Address in Germany'], ['phone', 'Phone'],
-    ['university', 'University and programme'], ['employer', 'Employer'],
+    ['university', 'University and programme'], ['employer', 'Employer (if any)'],
     ['homeCountry', 'Home country'], ['homeAddress', 'Home town'],
     ['languages', 'Languages you speak'],
   ];
@@ -145,7 +131,7 @@ function ProfileForm() {
       <div className="form-grid">
         {F.map(([k, label]) => <Field key={k} label={label}><input value={p[k] || ''} onChange={set(k)} /></Field>)}
       </div>
-      <p className="muted small saved-note"><Check size={14} /> Saved automatically. Passport and ID numbers are deliberately not stored: write where the document is kept instead.</p>
+      <p className="muted small saved-note"><Check size={14} /> Saved as you type. We don't ask for passport or ID numbers. You'll note where those documents are kept instead.</p>
     </div>
   );
 }

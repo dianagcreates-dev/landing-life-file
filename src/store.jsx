@@ -88,6 +88,8 @@ function reducer(state, a) {
     }
     case 'settings':
       return { ...state, settings: { ...state.settings, ...a.values } };
+    case 'step':
+      return { ...state, step: a.step };
     default:
       return state;
   }
@@ -96,7 +98,7 @@ function reducer(state, a) {
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) return { step: 'welcome', ...JSON.parse(raw) };
   } catch { /* ignore */ }
   return seedState();
 }
@@ -134,14 +136,14 @@ export function essentials(state) {
   const has = (kind, check = () => true) => state.records.some((r) => r.kind === kind && check(r));
   const active = state.contacts.filter((c) => c.status === 'active');
   return [
-    { id: 'health', label: 'Health insurance with an assistance number', done: has('health-insurance', (r) => r.phone), go: 'lifefile:health' },
-    { id: 'liability', label: 'Liability insurance (Haftpflicht)', done: has('liability-insurance'), go: 'reader', hint: 'Most students in Germany have one. Add yours from the confirmation letter.' },
-    { id: 'bank', label: 'Bank details (never passwords or PINs)', done: has('bank'), go: 'lifefile:money' },
-    { id: 'home', label: 'Rental agreement and landlord contact', done: has('rental', (r) => r.phone), go: 'lifefile:home' },
-    { id: 'study', label: 'University enrolment and advisor', done: has('enrolment'), go: 'lifefile:study' },
-    { id: 'work', label: 'Employer contact and where the contract is', done: has('job', (r) => r.phone && r.docLocation), go: 'lifefile:work', hint: 'Add the phone number and where the contract is kept.' },
-    { id: 'contact', label: 'At least one active emergency contact', done: active.length > 0, go: 'circle' },
-    { id: 'local', label: 'A local contact in your city who has accepted', done: active.some((c) => c.local), go: 'circle',
+    { id: 'health', label: 'Health insurance with an assistance number', done: has('health-insurance', (r) => r.phone), section: 'health', step: 'cat:health' },
+    { id: 'liability', label: 'Liability insurance (Haftpflicht)', done: has('liability-insurance'), section: 'health', step: 'cat:health', go: 'reader', hint: 'Most students in Germany have one. Add yours from the confirmation letter.' },
+    { id: 'bank', label: 'Bank details (never passwords or PINs)', done: has('bank'), section: 'money', step: 'cat:money' },
+    { id: 'home', label: 'Rental agreement and landlord contact', done: has('rental', (r) => r.phone), section: 'home', step: 'cat:home' },
+    { id: 'study', label: 'University enrolment and advisor', done: has('enrolment'), section: 'study', step: 'cat:study' },
+    { id: 'work', label: 'Employer contact and where the contract is', done: has('job', (r) => r.phone && r.docLocation), section: 'work', step: 'cat:work', hint: 'Add the phone number and where the contract is kept.' },
+    { id: 'contact', label: 'At least one active emergency contact', done: active.length > 0, step: 'circle' },
+    { id: 'local', label: 'A local contact in your city who has accepted', done: active.some((c) => c.local), step: 'circle',
       hint: state.contacts.some((c) => c.local && c.status === 'invited') ? 'Your local contact has not accepted the invitation yet.' : 'Someone nearby who can be there in person.' },
   ];
 }

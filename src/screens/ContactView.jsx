@@ -4,7 +4,7 @@ import { useStore, canSee, planSteps } from '../store.jsx';
 import { SHAREABLE, CATEGORIES, KINDS, LEVELS } from '../data.js';
 import { Avatar, Chip } from '../ui.jsx';
 
-export default function ContactView({ contactId, onExit, onSwitch }) {
+export default function ContactView({ contactId, onExit, onSwitch, embedded }) {
   const { state, dispatch } = useStore();
   const contact = state.contacts.find((c) => c.id === contactId);
   const [emergency, setEmergency] = useState(false);
@@ -26,14 +26,18 @@ export default function ContactView({ contactId, onExit, onSwitch }) {
   const locked = SHAREABLE.filter((s) => !see(s.id));
 
   return (
-    <div className="contact-shell">
-      <div className="demo-bar">
-        <button className="btn btn-ghost sm on-dark" onClick={onExit}><ArrowLeft size={15} /> Back to {me}'s view</button>
-        <span>Demo: you are seeing what <strong>{contact.name}</strong> sees</span>
-        <select value={contactId} onChange={(e) => onSwitch(e.target.value)} aria-label="Switch contact">
-          {state.contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-      </div>
+    <div className={embedded ? 'frame' : 'contact-shell'}>
+      {embedded ? (
+        <div className="frame-bar"><span /><span /><span /><p>{contact.name}'s screen</p></div>
+      ) : (
+        <div className="demo-bar">
+          <button className="btn btn-ghost sm on-dark" onClick={onExit}><ArrowLeft size={15} /> Back to {me}'s view</button>
+          <span>Demo: you are seeing what <strong>{contact.name}</strong> sees</span>
+          <select value={contactId} onChange={(e) => onSwitch(e.target.value)} aria-label="Switch contact">
+            {state.contacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+      )}
 
       <div className="contact-page">
         <header className="cv-head">

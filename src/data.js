@@ -65,6 +65,7 @@ export function seedState() {
   const now = Date.now();
   return {
     version: 1,
+    step: 'welcome',
     profile: {
       legalName: 'Ayesha Malik',
       preferredName: 'Ayesha',
