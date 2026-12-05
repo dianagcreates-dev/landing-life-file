@@ -12,41 +12,47 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints (usually http://localhost:5173). Data is saved in your browser. **Reset demo** in the sidebar restores Ayesha's starting point.
+Open the URL Vite prints (usually http://localhost:5173). Data is saved in your browser. **Reset demo** (in Demo settings) restores Ayesha's starting point.
 
 ## What's in it
 
-There's no dashboard. The app is a guided journey: one thing per screen, a progress bar at the top, and **Back / Next** at the bottom. Everything saves as you go, and you can jump to any step from the progress bar.
+There's no dashboard. The app is a guided journey: one thing per screen, the steps in a sidebar on the left, and **Back / Next** at the bottom. Everything saves as you go, and you can jump to any step from the sidebar. The header is the same height on every page.
 
-| Step | What the student does |
+| Page | What the student does |
 | --- | --- |
-| Welcome | Sees what Sidekick is and how it works in 6 steps |
-| 1. About you | Basic profile. No passport or ID numbers, only where those documents are kept |
-| 2. Your essentials | One section per screen: money, health, home, studies, work. Add, edit, "still correct" review, missing details flagged, tips for missing essentials, **Add from a document** (AI) |
+| Welcome | Sees what Sidekick does (sliding cards), then *Let's roll* goes straight to *Your essentials*. *Sign up* and *Log in* sit in the header |
+| Sign up | "Let's get you sorted": the basic profile. No passport or ID numbers, only where those documents are kept |
+| 1. Your essentials | One section per screen: money, health, home, studies, work. Add, edit, "still correct" review, missing details flagged, tips for missing essentials, **Add from a document** (AI) |
+| 2. Mailbox | Photograph a German letter. Claude translates it, explains what it means and adds what it asks for to a **to-do list** with due dates |
 | 3. Your people | Invite someone (with a preview of the invitation email), mark accepted (demo), remove |
 | 4. Who sees what | One person per screen: **Now / In an emergency / Never** for each section, plus downloads and an end date. A live preview shows what they'll see, and nothing changes until you confirm |
 | 5. Emergency plan | Steps generated from the records, with gaps linking back to the right section. Call order, your own instructions, and an optional check-in that never shares records |
 | 6. Check it | The trusted contact's actual screen, person by person, including a simulated verified emergency |
-| Finish | Readiness score, what's still to do, a summary with edit links, and the access history |
+| Summary | Readiness score, open to-dos, what's still to set up, a summary with edit links (including *About you*), and the access history |
 
-### The AI part: Add from a document
+Inside the app the header shows **Log out** instead of Sign up / Log in. There are no real accounts in the prototype: Log out returns to the welcome page and Log in opens the summary.
 
-Paste a letter, email or contract (German or English). Claude explains it in plain English, finds the dates and actions, fills in a record and shortens bank numbers to the last 4 digits. The student checks the record and saves it.
+### The AI parts
 
-- **Demo mode (default):** the three sample letters have prepared readings and work offline.
-- **Live mode:** add your own Claude API key in **Settings**. The key stays in your browser's localStorage. Never commit a key. A real launch would call Claude from a server.
+**Mailbox (photos of letters).** Take a photo or upload a picture. Claude reads the image, writes a full English translation and a two-line summary, and suggests to-dos with due dates. The student ticks which to-dos to keep, and can also save the letter as a record in their essentials. Photos are shrunk to 1600 px in the browser before sending, and uploaded photos aren't stored, only the reading.
 
-The model is `claude-opus-5-5`, with structured JSON output. The code is in [src/ai.js](src/ai.js).
+**Add from a document (pasted text).** Paste a letter, email or contract. Claude explains it in plain English, finds the dates and actions, fills in a record and shortens bank numbers to the last 4 digits.
+
+- **Demo mode (default):** the sample letters (two photos in the mailbox, three texts in the document reader) have prepared readings and work offline.
+- **Live mode:** add your own Claude API key in **Demo settings** (link at the bottom of the summary). The key stays in your browser's localStorage. Never commit a key. A real launch would call Claude from a server.
+
+The model is `claude-opus-5-5`, with structured JSON output. The code is in [src/ai.js](src/ai.js). The sample letter photos are rendered by `node scripts/build-samples.mjs` (needs Chrome).
 
 ## 5-minute demo script
 
-1. **Welcome** → *Start*. Walk through *About you* quickly.
+1. **Welcome** → *Let's roll*.
 2. **Health and insurance:** the tip says liability insurance is missing → *Add from letter* → *Liability insurance confirmation* (German) → read it → add "blue folder" → save.
-3. **Your people:** Jonas has been invited → *Mark as accepted (demo)*.
-4. **What can Farah see?** Switch *Home* to *In an emergency*, check the preview, then confirm.
-5. **Emergency plan:** one step is missing a detail → *Add detail* jumps to *Your work*.
-6. **Check it:** Farah's screen shows the plan and what's locked → *Simulate verified emergency* → more unlocks.
-7. **Finish:** readiness is up, and the access history shows that Farah looked.
+3. **Mailbox:** *Or try a sample letter* → *Immigration office* → the German letter becomes English, with 4 to-dos for the permit appointment → *Save to mailbox*. The to-dos appear sorted by date, and the sidebar shows the count.
+4. **Your people:** Jonas has been invited → *Mark as accepted (demo)*.
+5. **What can Farah see?** Switch *Home* to *In an emergency*, check the preview, then confirm.
+6. **Emergency plan:** one step is missing a detail → *Add detail* jumps to *Your work*.
+7. **Check it:** Farah's screen shows the plan and what's locked → *Simulate verified emergency* → more unlocks.
+8. **Finish:** readiness is up, the open to-dos are listed, and the access history shows that Farah looked.
 
 ## Stack
 
@@ -65,5 +71,5 @@ The logo files are in `public/brand/` (SVG and PNG, dark and light, plus an app 
 | Inky | `#102B84` | Primary: text, buttons, progress |
 | Zesty | `#D8E42B` | "Done" states, highlights on dark |
 | Tango | `#E63E18` | Labels, warnings, missing details |
-| Bonbon | `#F9B0D8` | The AI document reader |
+| Bonbon | `#F9B0D8` | "New" badges, the AI document reader |
 | Background | `#FFFFFF` | Page background (white) |

@@ -102,6 +102,11 @@ export function seedState() {
       { id: 'a4', at: now - 1 * day, text: 'You invited Jonas Weber as Emergency contact.' },
     ],
     settings: { apiKey: '' },
+    letters: [SEED_LETTER(now)],
+    todos: [
+      { id: 't1', letterId: 'l1', text: 'Ask your flatmates whether someone already pays the broadcasting fee', due: '', done: false },
+      { id: 't2', letterId: 'l1', text: 'Pay €55.08 broadcasting fee (if no flatmate pays it)', due: '2027-02-15', done: false },
+    ],
   };
 }
 
@@ -142,7 +147,7 @@ Ihr Rheinwerk Kundenservice`,
     id: 'rundfunk',
     label: 'Broadcasting fee letter',
     lang: 'German',
-    text: `ARD ZDF Deutschlandradio Beitragsservice (Musterbrief)
+    text: `Rundfunkbeitrag-Service (Musterbrief)
 
 Frau Ayesha Malik, Lindenstraße 14, 10969 Berlin
 
@@ -197,7 +202,7 @@ export const MOCK_READINGS = {
   rundfunk: {
     category: 'money', kind: 'bill',
     title: 'Broadcasting fee (Rundfunkbeitrag)',
-    provider: 'ARD ZDF Deutschlandradio Beitragsservice', reference: 'Contribution no. 548 221 907',
+    provider: 'Rundfunkbeitrag-Service', reference: 'Contribution no. 548 221 907',
     phone: '01806 555 0110', contactPerson: '', email: '',
     summary: 'Every household in Germany pays a broadcasting fee of €18.36 a month, billed every three months. In a shared flat only one person pays, so check whether a flatmate is already registered.',
     keyDates: [{ label: 'Next payment (€55.08)', date: '2027-02-15' }],
@@ -216,4 +221,76 @@ export const MOCK_READINGS = {
     notFound: [],
     redacted: [],
   },
+};
+
+// ---------- Mailbox: photos of German letters (fictional samples) ----------
+
+export const LETTER_SAMPLES = [
+  { id: 'immigration', label: 'Immigration office', image: 'samples/letter-immigration.png' },
+  { id: 'liability', label: 'Insurance company', image: 'samples/letter-liability.png' },
+];
+
+const SEED_LETTER = (now) => ({
+  id: 'l1', sampleId: 'rundfunk', image: 'samples/letter-rundfunk.png', receivedAt: now - 2 * 86400000,
+  sender: 'Rundfunkbeitrag-Service', subject: 'Registration confirmed: broadcasting fee', language: 'German',
+  needsAction: true, category: 'money',
+  summary: 'You are now registered for the broadcasting fee (€18.36 a month, billed every three months). In a shared flat only one person pays, so check with your flatmates first.',
+  translation: `Registration confirmed\n\nYou have been registered as a contributor from 1 October 2026. The broadcasting fee is €18.36 per month and is due quarterly, in the middle of each three-month period.\n\nNext payment: €55.08 by 15 February 2027.\n\nIf you live in a shared flat, only one person per flat pays. If another person in your flat is already registered, please send us their contribution number.\n\nQuestions? Phone 01806 555 0110 (Mon–Fri 7am–7pm).`,
+});
+
+export const MOCK_LETTERS = {
+  immigration: {
+    sender: 'Amt für Aufenthalt Berlin', subject: 'Appointment to extend your residence permit', language: 'German', letterDate: '2026-12-02',
+    needsAction: true, category: 'study', kind: 'residence',
+    title: 'Residence permit renewal appointment', provider: 'Amt für Aufenthalt Berlin', reference: 'File no. AA-2291-7740', phone: '',
+    summary: 'Your student residence permit runs out on 31 March 2027. You have an appointment on 12 January 2027 at 9:30 to extend it, and you need to bring several documents.',
+    translation: `Invitation to an appointment: extending your residence permit\n\nDear Ms Malik,\n\nYour residence permit for the purpose of study expires on 31.03.2027. To extend it, we invite you to a personal appointment:\n\nDate: Tuesday, 12.01.2027, 9:30\nPlace: Musterstraße 5, 13353 Berlin, room 2.14\n\nPlease bring: a valid passport, a current biometric photo, your enrolment certificate for the summer semester 2027, proof of sufficient funds (e.g. bank statements for the last three months) and proof of health insurance.\n\nIf you cannot attend, please cancel by 05.01.2027 at the latest.\n\nFee: €93.00 (payable on site).\n\nKind regards\nK. Brandt`,
+    todos: [
+      { text: 'Go to the residence permit appointment: Tue 12 Jan, 9:30, Musterstraße 5, room 2.14', due: '2027-01-12' },
+      { text: 'Get your summer semester enrolment certificate (pay the €312.40 contribution first)', due: '2027-01-09' },
+      { text: 'Print bank statements for the last 3 months and get a biometric photo', due: '2027-01-09' },
+      { text: 'Bring passport, health insurance proof and €93 for the fee', due: '2027-01-12' },
+    ],
+    redacted: [],
+  },
+  liability: {
+    sender: 'Rheinwerk Versicherung AG', subject: 'Confirmation of your personal liability insurance', language: 'German', letterDate: '2026-11-28',
+    needsAction: false, category: 'health', kind: 'liability-insurance',
+    title: 'Personal liability insurance', provider: 'Rheinwerk Versicherung AG', reference: 'Policy no. PH-7731-0458', phone: '0800 5550 640',
+    summary: 'Your personal liability insurance ("Privathaftpflicht") starts on 1 December 2026. Nothing to do: €4.90 is taken from your account each month. Keep the claims number handy.',
+    translation: `Insurance confirmation: personal liability insurance "Student Basis"\n\nDear Ms Malik,\n\nThank you for your application. We confirm your cover from 01.12.2026.\n\nPolicy number: PH-7731-0458\nPlan: Student Basis, cover up to €10 million\nPremium: €4.90 per month, debited on the 1st of each month from account …3000\nMinimum term: 12 months, then cancellable monthly.\n\nIf you need to make a claim, you can reach us 24/7 on 0800 5550 640 or at schaden@rheinwerk.example.\n\nPlease keep this letter with your documents.\n\nKind regards\nRheinwerk customer service`,
+    todos: [],
+    redacted: ['Bank account number (IBAN) shortened to the last 4 digits: …3000'],
+  },
+};
+
+// The text printed on the sample letter photos (see scripts/build-samples.mjs).
+export const LETTER_TEXTS = {
+  immigration: `Amt für Aufenthalt Berlin · Musterstraße 5 · 13353 Berlin
+
+Frau Ayesha Malik
+Lindenstraße 14
+10969 Berlin
+
+Berlin, 02.12.2026
+Aktenzeichen: AA-2291-7740
+
+Einladung zur Vorsprache – Verlängerung Ihres Aufenthaltstitels
+
+Sehr geehrte Frau Malik,
+
+Ihr Aufenthaltstitel zum Zweck des Studiums läuft am 31.03.2027 ab. Für die Verlängerung laden wir Sie zu einem persönlichen Termin ein:
+
+Datum: Dienstag, 12.01.2027, 09:30 Uhr
+Ort: Musterstraße 5, 13353 Berlin, Raum 2.14
+
+Bitte bringen Sie mit: gültigen Reisepass, aktuelles biometrisches Lichtbild, Immatrikulationsbescheinigung für das Sommersemester 2027, Nachweis über ausreichende Finanzierung (z. B. Kontoauszüge der letzten drei Monate), Nachweis über Krankenversicherung.
+
+Können Sie den Termin nicht wahrnehmen, sagen Sie ihn bitte bis spätestens 05.01.2027 ab.
+
+Gebühr: 93,00 EUR (zahlbar vor Ort).
+
+Mit freundlichen Grüßen
+Im Auftrag
+K. Brandt`,
 };

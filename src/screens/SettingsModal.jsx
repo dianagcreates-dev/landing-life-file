@@ -15,7 +15,7 @@ export default function SettingsModal({ onClose }) {
         <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
         <button className="btn btn-primary" onClick={save}>Save</button>
       </>}>
-      <Field label="Claude API key (optional)" hint="Lets the document reader read any text you paste. Without it, the three sample letters still work. The key stays in this browser only. Use your own key, and never put it in the code or the repo.">
+      <Field label="Claude API key (optional)" hint="Lets the mailbox read photos of your own letters, and the document reader read any text you paste. Without it, the sample letters still work. The key stays in this browser only. Use your own key, and never put it in the code or the repo.">
         <input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="sk-ant-…" autoComplete="off" />
       </Field>
       <p className="hint-box">Prototype only: a real launch would call Claude from a server, so users never handle keys.</p>

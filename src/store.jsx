@@ -88,6 +88,20 @@ function reducer(state, a) {
     }
     case 'settings':
       return { ...state, settings: { ...state.settings, ...a.values } };
+    case 'addLetter': {
+      const id = uid();
+      const todos = (a.todos || []).map((t) => ({ id: uid(), letterId: id, done: false, ...t }));
+      return {
+        ...state,
+        letters: [{ id, receivedAt: Date.now(), ...a.letter }, ...state.letters],
+        todos: [...todos, ...state.todos],
+        activity: log(state, `You added a letter from ${a.letter.sender} to your mailbox${todos.length ? ` (${todos.length} to-do${todos.length > 1 ? 's' : ''})` : ''}.`),
+      };
+    }
+    case 'deleteLetter':
+      return { ...state, letters: state.letters.filter((l) => l.id !== a.id), todos: state.todos.filter((t) => t.letterId !== a.id) };
+    case 'toggleTodo':
+      return { ...state, todos: state.todos.map((t) => (t.id === a.id ? { ...t, done: !t.done } : t)) };
     case 'step':
       return { ...state, step: a.step };
     default:
@@ -98,7 +112,11 @@ function reducer(state, a) {
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { step: 'welcome', ...JSON.parse(raw) };
+    if (raw) {
+      const seed = seedState();
+      const saved = JSON.parse(raw);
+      return { ...seed, ...saved, letters: saved.letters || seed.letters, todos: saved.todos || seed.todos, step: saved.step || 'welcome' };
+    }
   } catch { /* ignore */ }
   return seedState();
 }

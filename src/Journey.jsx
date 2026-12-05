@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Pencil, Circle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Pencil, Circle, LogOut, UserRound, LayoutList } from 'lucide-react';
 import { Shape, ShapeTile } from './Shapes.jsx';
 import { useStore, essentials, completion, recordStatus, planSteps, timeAgo } from './store.jsx';
 import { CATEGORIES, SHAREABLE } from './data.js';
@@ -8,15 +8,16 @@ import { ProfileForm, CategoryRecords } from './screens/LifeFile.jsx';
 import { CircleStep } from './screens/TrustedCircle.jsx';
 import { AccessBuilder } from './screens/Permissions.jsx';
 import { PlanStep } from './screens/EmergencyPlan.jsx';
+import { MailboxStep, TodoList } from './screens/Mailbox.jsx';
 import ContactView from './screens/ContactView.jsx';
 import { ThemeToggle } from './theme.jsx';
 import '@fontsource/fredoka/600.css';
 
 const BRAND = import.meta.env.BASE_URL + 'brand/';
 
-const STAGES = [
-  { label: 'About you', shape: 'flower', color: 'zesty', blurb: 'The basics: where you live, study and work.' },
+export const STAGES = [
   { label: 'Your essentials', shape: 'arch', color: 'tango', blurb: 'Bank, insurance, home, studies and work, one section at a time.' },
+  { label: 'Mailbox', shape: 'flower', color: 'zesty', blurb: 'Snap a German letter. Get it in English, plus a to-do list.', isNew: true },
   { label: 'Your people', shape: 'cloud', color: 'bonbon', blurb: 'Invite the people you trust, near and far.' },
   { label: 'Who sees what', shape: 'checker', color: 'currentColor', blurb: 'Choose, person by person, what they can see and when.' },
   { label: 'Emergency plan', shape: 'burst', color: 'tango', blurb: 'Who to call first and where everything is.' },
@@ -31,16 +32,16 @@ const SECTION_COPY = {
   work: ['Your work', 'Who to tell at work if you suddenly can\'t come in.'],
 };
 
+// The linear journey. Sign-up and "About you" sit outside it.
 function buildSteps(state) {
   const sections = CATEGORIES.filter((c) => c.id !== 'profile');
   const contacts = state.contacts;
   return [
-    { id: 'welcome' },
-    { id: 'profile', stage: 0, title: 'First, a little about you', why: 'This helps the people you trust know who they\'re helping. Nobody sees it until you share it.' },
-    ...sections.map((c, i) => ({ id: 'cat:' + c.id, stage: 1, sub: `Section ${i + 1} of ${sections.length}`, title: SECTION_COPY[c.id][0], why: SECTION_COPY[c.id][1] })),
+    ...sections.map((c, i) => ({ id: 'cat:' + c.id, stage: 0, nav: SECTION_COPY[c.id][0], sub: `Section ${i + 1} of ${sections.length}`, title: SECTION_COPY[c.id][0], why: SECTION_COPY[c.id][1] })),
+    { id: 'mailbox', stage: 1, title: 'Your mailbox', why: 'German post piling up in a corner? Take a photo of each letter. Sidekick translates it, tells you what it means and adds anything you need to do to your to-do list.' },
     { id: 'circle', stage: 2, title: 'Who do you trust?', why: 'Pick one or two people who could help if something happened. Ideally one of them lives near you.' },
     ...(contacts.length
-      ? contacts.map((c, i) => ({ id: 'perm:' + c.id, stage: 3, sub: `Person ${i + 1} of ${contacts.length}`, title: `What can ${c.name.split(' ')[0]} see?`, why: 'Being family doesn\'t unlock anything. Start with less: you can add more, or take it back, at any time.' }))
+      ? contacts.map((c, i) => ({ id: 'perm:' + c.id, stage: 3, nav: c.name.split(' ')[0], sub: `Person ${i + 1} of ${contacts.length}`, title: `What can ${c.name.split(' ')[0]} see?`, why: 'Being family doesn\'t unlock anything. Start with less: you can add more, or take it back, at any time.' }))
       : [{ id: 'perm:none', stage: 3, title: 'Who sees what', why: 'Invite someone first, then come back here.' }]),
     { id: 'plan', stage: 4, title: 'Your emergency plan', why: 'If something happens, this is where the people you trust begin.' },
     { id: 'preview', stage: 5, title: 'See it through their eyes', why: 'This is exactly what each person sees today, and what unlocks only in a verified emergency.' },
@@ -51,94 +52,153 @@ function buildSteps(state) {
 export default function Journey({ openModal }) {
   const { state, dispatch } = useStore();
   const steps = useMemo(() => buildSteps(state), [state]);
-  const index = Math.max(0, steps.findIndex((s) => s.id === state.step));
-  const step = steps[index];
   const [blocked, setBlocked] = useState(false);
-
   const goStep = (id) => { setBlocked(false); dispatch({ type: 'step', step: id }); };
-  useEffect(() => { window.scrollTo({ top: 0 }); }, [step.id]);
+  const known = state.step === 'welcome' || state.step === 'signup' || state.step === 'profile' || steps.some((s) => s.id === state.step);
 
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [state.step]);
   // A removed contact can leave us on a step that no longer exists.
-  useEffect(() => { if (steps.findIndex((s) => s.id === state.step) === -1) goStep(steps[0].id); }, [steps, state.step]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!known) goStep(state.step.startsWith('perm:') ? 'circle' : 'welcome'); }, [known, state.step]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (state.step === 'welcome' || !known) return <Welcome goStep={goStep} />;
+  if (state.step === 'signup') return <SignUp goStep={goStep} />;
+
+  const index = steps.findIndex((s) => s.id === state.step);
+  const step = index === -1 ? { id: 'profile', title: 'About you', why: 'The basics that help the people you trust know who they\'re helping. Nobody sees it until you share it.' } : steps[index];
   const next = steps[index + 1];
   const prev = steps[index - 1];
   const nextLabel = !next ? '' : next.id === 'done' ? 'Finish' : next.stage !== step.stage ? `Next: ${STAGES[next.stage].label}` : 'Next';
 
-  if (step.id === 'welcome') return <Welcome onStart={() => goStep(steps[1].id)} goStep={goStep} />;
-  if (step.id === 'done') return <Done goStep={goStep} openModal={openModal} />;
-
   return (
     <div className="journey">
-      <TopBar stage={step.stage} steps={steps} goStep={goStep} openModal={openModal} />
-
-      <main className={'step' + (step.id.startsWith('perm:') || step.id === 'preview' ? ' wide' : '')}>
-        <header className="step-head">
-          <p className="eyebrow">Step {step.stage + 1} of {STAGES.length}{step.sub && <> · {step.sub}</>}</p>
-          <h1>{step.title}</h1>
-          <p className="lead">{step.why}</p>
-        </header>
-
-        <div className="step-body">
-          {step.id === 'profile' && <ProfileForm />}
-          {step.id.startsWith('cat:') && <CategoryRecords key={step.id} cat={step.id.slice(4)} openReader={() => openModal('reader')} />}
-          {step.id === 'circle' && <CircleStep />}
-          {step.id.startsWith('perm:') && step.id !== 'perm:none' && (
-            <AccessBuilder key={step.id} contact={state.contacts.find((c) => 'perm:' + c.id === step.id)} onDirty={setBlocked} />
+      <Header goStep={goStep} variant="app" />
+      <div className="app-shell">
+        <Sidebar steps={steps} current={step} goStep={goStep} />
+        <div className="app-main">
+          {step.id === 'done' ? <Done goStep={goStep} openModal={openModal} /> : (
+            <>
+              <main className={'step' + (step.id.startsWith('perm:') || step.id === 'preview' || step.id === 'mailbox' ? ' wide' : '')}>
+                <header className="step-head">
+                  {step.stage !== undefined && <p className="eyebrow">Step {step.stage + 1} of {STAGES.length}{step.sub && <> · {step.sub}</>}</p>}
+                  <h1>{step.title}</h1>
+                  <p className="lead">{step.why}</p>
+                </header>
+                <div className="step-body">
+                  {step.id === 'profile' && <ProfileForm />}
+                  {step.id.startsWith('cat:') && <CategoryRecords key={step.id} cat={step.id.slice(4)} openReader={() => openModal('reader')} />}
+                  {step.id === 'mailbox' && <MailboxStep openModal={openModal} />}
+                  {step.id === 'circle' && <CircleStep />}
+                  {step.id.startsWith('perm:') && step.id !== 'perm:none' && (
+                    <AccessBuilder key={step.id} contact={state.contacts.find((c) => 'perm:' + c.id === step.id)} onDirty={setBlocked} />
+                  )}
+                  {step.id === 'perm:none' && <button className="btn btn-soft" onClick={() => goStep('circle')}><Shape name="cloud" color="bonbon" size={18} /> Invite someone</button>}
+                  {step.id === 'plan' && <PlanStep goStep={goStep} />}
+                  {step.id === 'preview' && <PreviewStep />}
+                </div>
+              </main>
+              <footer className="step-foot">
+                <div className="step-foot-inner">
+                  {step.id === 'profile'
+                    ? <button className="btn btn-ghost" onClick={() => goStep('done')}><ArrowLeft size={16} /> Summary</button>
+                    : <button className="btn btn-ghost" onClick={() => goStep(prev ? prev.id : 'welcome')}><ArrowLeft size={16} /> Back</button>}
+                  <span className="grow foot-note">
+                    {blocked ? <span className="warn-text">Confirm or undo your changes first.</span> : <><Check size={14} /> Saved as you go</>}
+                  </span>
+                  {step.id === 'profile'
+                    ? <button className="btn btn-primary" onClick={() => goStep('done')}>Done <Check size={16} /></button>
+                    : <button className="btn btn-primary" disabled={blocked} onClick={() => goStep(next.id)}>{nextLabel} <ArrowRight size={16} /></button>}
+                </div>
+              </footer>
+            </>
           )}
-          {step.id === 'perm:none' && <button className="btn btn-soft" onClick={() => goStep('circle')}><Shape name="cloud" color="bonbon" size={18} /> Invite someone</button>}
-          {step.id === 'plan' && <PlanStep goStep={goStep} />}
-          {step.id === 'preview' && <PreviewStep />}
         </div>
-      </main>
-
-      <footer className="step-foot">
-        <div className="step-foot-inner">
-          <button className="btn btn-ghost" onClick={() => goStep(prev.id)}><ArrowLeft size={16} /> Back</button>
-          <span className="grow foot-note">
-            {blocked ? <span className="warn-text">Confirm or undo your changes first.</span> : <><Check size={14} /> Saved as you go</>}
-          </span>
-          <button className="btn btn-primary" disabled={blocked} onClick={() => goStep(next.id)}>{nextLabel} <ArrowRight size={16} /></button>
-        </div>
-      </footer>
+      </div>
     </div>
   );
 }
 
-function TopBar({ stage, steps, goStep, openModal }) {
-  const { dispatch } = useStore();
-  const firstOf = (s) => steps.find((x) => x.stage === s).id;
+// One header for every page, always the same height. What sits on the right depends on where you are.
+// The prototype has no real accounts: Log in opens the summary, Log out returns to the start.
+function Header({ goStep, variant }) {
   return (
     <header className="topbar">
       <div className="topbar-inner">
-        <button className="brand plain" onClick={() => goStep('welcome')} title="Back to the start">
+        <button className="brand plain" onClick={() => goStep('welcome')} title="Sidekick home">
           <img className="logo-img" src={BRAND + 'sidekick-logo-dark.svg'} alt="Sidekick" />
         </button>
-        <ol className="stepper" aria-label="Progress">
-          {STAGES.map((s, i) => (
-            <li key={s.label} className={i < stage ? 'done' : i === stage ? 'now' : ''}>
-              <button onClick={() => goStep(firstOf(i))} aria-current={i === stage ? 'step' : undefined}>
-                <span className="bullet">{i < stage ? <Check size={13} /> : i + 1}</span>
-                <span className="stage-label">{s.label}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <Menu goStep={goStep} />
+        <span className="grow" />
+        <div className="menu">
+          <ThemeToggle />
+          {variant === 'welcome' && <>
+            <button className="btn-auth outline" onClick={() => goStep('done')}>Log in</button>
+            <button className="btn-auth" onClick={() => goStep('signup')}>Sign up</button>
+          </>}
+          {variant === 'app' && <button className="btn-auth outline" onClick={() => goStep('welcome')}><LogOut size={15} /> Log out</button>}
+        </div>
       </div>
-      <div className="progress"><span style={{ width: `${Math.min(100, ((stage + 1) / STAGES.length) * 100)}%` }} /></div>
     </header>
   );
 }
 
-// Sign up starts the journey; Log in opens the summary, as a returning user would see it.
-// The prototype has no real accounts.
-function Menu({ goStep }) {
+function Sidebar({ steps, current, goStep }) {
+  const { state } = useStore();
+  const openTodos = state.todos.filter((t) => !t.done).length;
+  const stage = current.id === 'done' ? STAGES.length : current.stage;
   return (
-    <div className="menu">
-      <ThemeToggle />
-      <button className="btn-auth outline" onClick={() => goStep('done')}>Log in</button>
-      <button className="btn-auth" onClick={() => goStep('profile')}>Sign up</button>
+    <nav className="sidebar" aria-label="Your Sidekick">
+      <ol className="side-stages">
+        {STAGES.map((s, i) => {
+          const own = steps.filter((x) => x.stage === i);
+          const isNow = i === stage;
+          return (
+            <li key={s.label} className={(isNow ? 'now' : '') + (stage !== undefined && i < stage ? ' done' : '')}>
+              <button className="side-item" onClick={() => goStep(own[0].id)} aria-current={isNow ? 'step' : undefined}>
+                <Shape name={s.shape} color={s.color} size={22} className="side-shape" />
+                <span className="grow">{s.label}</span>
+                {i === 1 && openTodos > 0 && <span className="side-count" title={`${openTodos} open to-dos`}>{openTodos}</span>}
+                {stage !== undefined && i < stage && <Check size={15} className="side-check" />}
+              </button>
+              {isNow && own.length > 1 && (
+                <ul className="side-sub">
+                  {own.map((x) => (
+                    <li key={x.id}>
+                      <button className={x.id === current.id ? 'on' : ''} onClick={() => goStep(x.id)} aria-current={x.id === current.id ? 'page' : undefined}>{x.nav}</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <div className="side-extra">
+        <button className={'side-item' + (current.id === 'done' ? ' on' : '')} onClick={() => goStep('done')}><LayoutList size={18} /> <span className="grow">Summary</span></button>
+        <button className={'side-item' + (current.id === 'profile' ? ' on' : '')} onClick={() => goStep('profile')}><UserRound size={18} /> <span className="grow">About you</span></button>
+      </div>
+      <div className="side-progress">
+        <span>{completion(state)}% ready</span>
+        <div className="progress"><span style={{ width: completion(state) + '%' }} /></div>
+      </div>
+    </nav>
+  );
+}
+
+function SignUp({ goStep }) {
+  return (
+    <div className="journey">
+      <Header goStep={goStep} variant="signup" />
+      <main className="step signup">
+        <header className="step-head">
+          <h1>Let's get you sorted</h1>
+          <p className="lead">A few basics so the people you trust know who they're helping. Nobody sees this until you choose to share it.</p>
+        </header>
+        <div className="step-body"><ProfileForm /></div>
+        <div className="signup-actions">
+          <button className="btn btn-ghost" onClick={() => goStep('welcome')}><ArrowLeft size={16} /> Back</button>
+          <span className="grow" />
+          <button className="btn btn-primary" onClick={() => goStep('cat:money')}>Create my Sidekick <ArrowRight size={16} /></button>
+        </div>
+      </main>
     </div>
   );
 }
@@ -146,7 +206,7 @@ function Menu({ goStep }) {
 function PreviewStep() {
   const { state } = useStore();
   const [id, setId] = useState(state.contacts[0]?.id);
-  if (!state.contacts.length) return <p className="muted">No one to preview yet. Invite someone in step 3.</p>;
+  if (!state.contacts.length) return <p className="muted">No one to preview yet. Invite someone in "Your people".</p>;
   return (
     <>
       <div className="person-tabs">
@@ -161,18 +221,12 @@ function PreviewStep() {
   );
 }
 
-function Welcome({ onStart, goStep }) {
+function Welcome({ goStep }) {
   // The row is drawn twice so the slide can loop without a gap.
-  const loop = [...STAGES.map((s, i) => ({ ...s, n: i + 1 })), ...STAGES.map((s, i) => ({ ...s, n: i + 1, copy: true }))];
+  const loop = [...STAGES, ...STAGES.map((s) => ({ ...s, copy: true }))];
   return (
     <div className="journey">
-      <header className="topbar">
-        <div className="topbar-inner">
-          <span className="brand"><img className="logo-img" src={BRAND + 'sidekick-logo-dark.svg'} alt="Sidekick" /></span>
-          <span className="grow" />
-          <Menu goStep={goStep} />
-        </div>
-      </header>
+      <Header goStep={goStep} variant="welcome" />
 
       <main className="welcome">
         <section className="welcome-hero">
@@ -181,19 +235,22 @@ function Welcome({ onStart, goStep }) {
         </section>
       </main>
 
-      <section className="marquee" aria-label="How it works">
+      <section className="marquee" aria-label="What Sidekick does">
         <ol className="marquee-track">
           {loop.map((s) => (
             <li key={s.label + (s.copy ? '-copy' : '')} className="stage-card" aria-hidden={s.copy ? true : undefined}>
               <Shape name={s.shape} color={s.color} size={64} className="stage-shape" />
-              <div><strong>{s.label}</strong><small>{s.blurb}</small></div>
+              <div>
+                <strong>{s.label}{s.isNew && <span className="new-badge">New</span>}</strong>
+                <small>{s.blurb}</small>
+              </div>
             </li>
           ))}
         </ol>
       </section>
 
       <div className="welcome-start">
-        <button className="cta-btn" onClick={onStart}>
+        <button className="cta-btn" onClick={() => goStep('cat:money')}>
           Let's roll
           <svg width="34" height="34" viewBox="0 0 74 74" fill="none" aria-hidden="true">
             <circle cx="37" cy="37" r="35.5" stroke="currentColor" strokeWidth="3" />
@@ -217,10 +274,11 @@ function Done({ goStep, openModal }) {
   const accepted = state.contacts.filter((c) => c.status === 'active').length;
   const gaps = planSteps(state).filter((s) => !s.ok).length;
   const sharedNow = (c) => SHAREABLE.filter((s) => c.perms[s.id] === 'now').length;
+  const openTodos = state.todos.filter((t) => !t.done).length;
 
   const rows = [
-    { stage: 0, step: 'profile', text: `${state.profile.legalName} · ${state.profile.address}` },
-    { stage: 1, step: 'cat:money', text: `${state.records.length} records${needs ? ` · ${needs} need a look` : ' · all up to date'}` },
+    { stage: 0, step: 'cat:money', text: `${state.records.length} records${needs ? ` · ${needs} need a look` : ' · all up to date'}` },
+    { stage: 1, step: 'mailbox', text: `${state.letters.length} letter${state.letters.length === 1 ? '' : 's'} · ${openTodos} open to-do${openTodos === 1 ? '' : 's'}` },
     { stage: 2, step: 'circle', text: `${state.contacts.length} people · ${accepted} accepted` },
     { stage: 3, step: state.contacts[0] ? 'perm:' + state.contacts[0].id : 'perm:none', text: state.contacts.map((c) => `${c.name.split(' ')[0]}: ${sharedNow(c)} sections now`).join(' · ') || 'No one yet' },
     { stage: 4, step: 'plan', text: gaps ? `${gaps} step${gaps > 1 ? 's' : ''} missing a detail` : 'Complete' },
@@ -228,71 +286,75 @@ function Done({ goStep, openModal }) {
   ];
 
   return (
-    <div className="journey">
-      <TopBar stage={6} steps={buildSteps(state)} goStep={goStep} openModal={openModal} />
-      <main className="step">
-        <section className="done-hero">
-          <Ring value={pct} size={132} />
-          <div>
-            <p className="eyebrow">All steps done</p>
-            <h1>{pct === 100 ? `Your Sidekick is ready, ${state.profile.preferredName}.` : `Nearly there, ${state.profile.preferredName}.`}</h1>
-            <p className="lead">{todo.length ? `${todo.length} thing${todo.length > 1 ? 's' : ''} left to make it complete.` : 'Everything essential is in place. We\'ll remind you when something needs a review.'}</p>
-          </div>
-        </section>
+    <main className="step">
+      <section className="done-hero">
+        <Ring value={pct} size={132} />
+        <div>
+          <p className="eyebrow">Summary</p>
+          <h1>{pct === 100 ? `Your Sidekick is ready, ${state.profile.preferredName}.` : `Nearly there, ${state.profile.preferredName}.`}</h1>
+          <p className="lead">{todo.length ? `${todo.length} thing${todo.length > 1 ? 's' : ''} left to make it complete.` : 'Everything essential is in place. We\'ll remind you when something needs a review.'}</p>
+        </div>
+      </section>
 
-        {todo.length > 0 && (
-          <section className="card">
-            <h3>Still to do</h3>
-            <ul className="checklist">
-              {todo.map((e) => (
-                <li key={e.id}>
-                  <Circle size={17} />
-                  <div><span>{e.label}</span>{e.hint && <small className="muted">{e.hint}</small>}</div>
-                  <button className="btn btn-primary sm" onClick={() => (e.go === 'reader' ? openModal('reader') : goStep(e.step))}>Fix</button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+      {openTodos > 0 && <TodoList compact />}
 
+      {todo.length > 0 && (
         <section className="card">
-          <h3>Your Sidekick</h3>
-          <ul className="summary-list">
-            {rows.map((r) => {
-              const S = STAGES[r.stage];
-              return (
-                <li key={r.stage}>
-                  <Shape name={S.shape} color={S.color} size={34} className="stage-shape" />
-                  <div className="grow"><strong>{S.label}</strong><small className="muted">{r.text}</small></div>
-                  <button className="btn btn-ghost sm" onClick={() => goStep(r.step)}><Pencil size={14} /> {r.stage === 5 ? 'Open' : 'Edit'}</button>
-                </li>
-              );
-            })}
+          <h3>Still to set up</h3>
+          <ul className="checklist">
+            {todo.map((e) => (
+              <li key={e.id}>
+                <Circle size={17} />
+                <div><span>{e.label}</span>{e.hint && <small className="muted">{e.hint}</small>}</div>
+                <button className="btn btn-primary sm" onClick={() => (e.go === 'reader' ? openModal('reader') : goStep(e.step))}>Fix</button>
+              </li>
+            ))}
           </ul>
         </section>
+      )}
 
-        <section className="card ai-card">
-          <ShapeTile name="burst" color="bonbon" size={48} />
-          <div>
-            <h3>Got a new letter?</h3>
-            <p className="muted">Paste it in. Sidekick explains it in plain English, finds the dates and adds it for you to check.</p>
-            <button className="btn btn-primary" onClick={() => openModal('reader')}>Read a document</button>
-          </div>
-        </section>
+      <section className="card">
+        <h3>Your Sidekick</h3>
+        <ul className="summary-list">
+          <li>
+            <Shape name="daisy" color="bonbon" size={34} className="stage-shape" />
+            <div className="grow"><strong>About you</strong><small className="muted">{state.profile.legalName} · {state.profile.address}</small></div>
+            <button className="btn btn-ghost sm" onClick={() => goStep('profile')}><Pencil size={14} /> Edit</button>
+          </li>
+          {rows.map((r) => {
+            const S = STAGES[r.stage];
+            return (
+              <li key={r.stage}>
+                <Shape name={S.shape} color={S.color} size={34} className="stage-shape" />
+                <div className="grow"><strong>{S.label}</strong><small className="muted">{r.text}</small></div>
+                <button className="btn btn-ghost sm" onClick={() => goStep(r.step)}><Pencil size={14} /> {r.stage >= 5 || r.stage === 1 ? 'Open' : 'Edit'}</button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
-        <section className="card">
-          <div className="card-head">
-            <h3>Access history</h3>
-            <span className="muted small">Only you see this</span>
-          </div>
-          <ul className="timeline">
-            {state.activity.slice(0, 8).map((a) => <li key={a.id}><span>{a.text}</span><small className="muted">{timeAgo(a.at)}</small></li>)}
-          </ul>
-        </section>
+      <section className="card ai-card">
+        <ShapeTile name="flower" color="zesty" size={48} />
+        <div>
+          <h3>Got a new letter?</h3>
+          <p className="muted">Snap a photo. Sidekick translates it, explains what it means and adds anything you need to do to your to-do list.</p>
+          <button className="btn btn-primary" onClick={() => goStep('mailbox')}>Open your mailbox</button>
+        </div>
+      </section>
 
-        <p className="boundary">Sidekick gives the people you trust organised information. It doesn't transfer money, grant bank access, replace a will or give anyone legal authority to act for you.</p>
-        <p className="boundary"><button className="inline-link" onClick={() => openModal('settings')}>Demo settings</button>: Claude API key and reset demo</p>
-      </main>
-    </div>
+      <section className="card">
+        <div className="card-head">
+          <h3>Access history</h3>
+          <span className="muted small">Only you see this</span>
+        </div>
+        <ul className="timeline">
+          {state.activity.slice(0, 8).map((a) => <li key={a.id}><span>{a.text}</span><small className="muted">{timeAgo(a.at)}</small></li>)}
+        </ul>
+      </section>
+
+      <p className="boundary">Sidekick gives the people you trust organised information. It doesn't transfer money, grant bank access, replace a will or give anyone legal authority to act for you.</p>
+      <p className="boundary"><button className="inline-link" onClick={() => openModal('settings')}>Demo settings</button>: Claude API key and reset demo</p>
+    </main>
   );
 }
